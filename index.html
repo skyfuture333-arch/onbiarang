@@ -1,0 +1,2985 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0B1220" />
+  <title>온비아랑 데이터창고 · Analyst Terminal</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B1220'/%3E%3Cpath d='M14 44 L26 28 L36 35 L50 18' stroke='%2338BDF8' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='18' r='4.5' fill='%2310B981'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Noto Sans KR"', 'system-ui', 'sans-serif'] },
+          colors: {
+            navy: { 950: '#070D19', 900: '#0B1220', 850: '#111A2E', 800: '#16213A', 700: '#1F2D4D' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Noto Sans KR', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    .glass-card { background: rgba(17, 26, 46, 0.85); border: 1px solid rgba(148, 163, 184, 0.14); }
+    html:not(.dark) .glass-card { background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(15,23,42,0.06); }
+    .nav-item.active { background: rgba(56, 189, 248, 0.14); color: #38BDF8; border-left: 3px solid #38BDF8; font-weight: 700; }
+    html:not(.dark) .nav-item.active { background: #eff6ff; color: #0284c7; border-left: 3px solid #0284c7; }
+    .mobile-tab.active { color: #38BDF8; font-weight: 700; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.28); border-radius: 999px; }
+    .badge-green { background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
+    .badge-yellow { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+    .badge-red { background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
+    html:not(.dark) .badge-green { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    html:not(.dark) .badge-yellow { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+    html:not(.dark) .badge-red { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-navy-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 h-14 border-b border-slate-200 dark:border-slate-800/80 bg-white/95 dark:bg-navy-900/95 backdrop-blur px-3 lg:px-5 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button id="btnMobileMenu" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800" aria-label="메뉴">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="flex items-center gap-2 cursor-pointer" onclick="switchTab('today')">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center text-white font-extrabold text-sm shadow">온</div>
+        <div class="leading-tight truncate">
+          <div class="font-extrabold text-sm sm:text-base tracking-tight">온비아랑 데이터창고</div>
+          <div id="headerMeta" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">데이터 로딩 중...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search (Desktop) -->
+    <div class="hidden md:block relative flex-1 max-w-sm mx-3">
+      <input id="globalSearch" type="text" placeholder="종목·뉴스·리포트 빠른 검색..." class="w-full text-xs rounded-lg pl-8 pr-3 py-1.5 bg-slate-100 dark:bg-navy-850 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-sky-400" />
+      <svg class="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      <div id="searchDropdown" class="hidden absolute left-0 right-0 mt-1.5 rounded-xl glass-card shadow-2xl max-h-80 overflow-y-auto p-2 z-50"></div>
+    </div>
+
+    <!-- Right Controls -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button onclick="refreshLiveData(true)" title="최신 daily.json 다시 불러오기" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-navy-800 hover:bg-slate-200 dark:hover:bg-navy-700 flex items-center gap-1">
+        <span id="refreshSpin">🔄</span><span class="hidden sm:inline">새로고침</span>
+      </button>
+      <button onclick="openSyncModal()" id="btnSyncStatus" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/30 hover:bg-sky-500/25 flex items-center gap-1">
+        <span>☁️</span><span id="syncStatusText" class="hidden sm:inline">시트 연동</span>
+      </button>
+      <button onclick="toggleTheme()" title="다크/라이트 모드" class="p-1.5 rounded-lg bg-slate-100 dark:bg-navy-800 hover:bg-slate-200 dark:hover:bg-navy-700 text-xs">
+        <span id="themeIcon">☀️</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="flex flex-1 min-h-0">
+    <!-- Sidebar (Desktop) -->
+    <aside id="sidebar" class="hidden lg:flex lg:flex-col w-56 shrink-0 border-r border-slate-200 dark:border-slate-800/80 bg-white dark:bg-navy-900 p-3 gap-1">
+      <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 py-1.5">메인 브리핑</div>
+      <button class="nav-item active flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-left" data-tab="today" onclick="switchTab('today')">📌 오늘</button>
+      <button class="nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-left" data-tab="swing" onclick="switchTab('swing')">🎯 Swing Board</button>
+      <button class="nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-left" data-tab="calendar" onclick="switchTab('calendar')">📅 캘린더</button>
+      <button class="nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-left" data-tab="reports" onclick="switchTab('reports')">📚 리포트</button>
+
+      <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 pt-3 pb-1.5">시장 · 종목 분석</div>
+      <button class="nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-left" data-tab="market" onclick="switchTab('market')">🌍 시장</button>
+      <button class="nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-left" data-tab="companies" onclick="switchTab('companies')">🏢 기업</button>
+      <button class="nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-left" data-tab="recommend" onclick="switchTab('recommend')">💎 추천</button>
+
+      <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 pt-3 pb-1.5">내 투자 관리 (동기화)</div>
+      <button class="nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-left" data-tab="journal" onclick="switchTab('journal')">✍️ 기록</button>
+      <button class="nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-left" data-tab="assets" onclick="switchTab('assets')">💼 자산(온비아랑)</button>
+
+      <div class="mt-auto pt-4 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 px-2 space-y-1">
+        <div class="font-semibold text-slate-700 dark:text-slate-300">자동 갱신 스케줄</div>
+        <div>평일 5회 (07:30·09:00·12:30·16:00·23:30)</div>
+        <div>주말 1회 (일 19:30)</div>
+      </div>
+    </aside>
+
+    <!-- Mobile Drawer Overlay -->
+    <div id="mobileDrawer" class="hidden fixed inset-0 z-50 lg:hidden">
+      <div class="absolute inset-0 bg-black/60" onclick="closeMobileDrawer()"></div>
+      <div class="relative w-64 max-w-[80vw] h-full bg-white dark:bg-navy-900 p-4 flex flex-col gap-1 overflow-y-auto shadow-2xl">
+        <div class="flex items-center justify-between pb-3 mb-2 border-b border-slate-200 dark:border-slate-800">
+          <span class="font-extrabold text-sm">온비아랑 메뉴</span>
+          <button onclick="closeMobileDrawer()" class="p-1 text-slate-400">✕</button>
+        </div>
+        <button class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm text-left" data-tab="today" onclick="switchTab('today');closeMobileDrawer()">📌 오늘</button>
+        <button class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm text-left" data-tab="swing" onclick="switchTab('swing');closeMobileDrawer()">🎯 Swing Board</button>
+        <button class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm text-left" data-tab="calendar" onclick="switchTab('calendar');closeMobileDrawer()">📅 캘린더</button>
+        <button class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm text-left" data-tab="reports" onclick="switchTab('reports');closeMobileDrawer()">📚 리포트</button>
+        <button class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm text-left" data-tab="market" onclick="switchTab('market');closeMobileDrawer()">🌍 시장</button>
+        <button class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm text-left" data-tab="companies" onclick="switchTab('companies');closeMobileDrawer()">🏢 기업</button>
+        <button class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm text-left" data-tab="recommend" onclick="switchTab('recommend');closeMobileDrawer()">💎 추천</button>
+        <button class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm text-left" data-tab="journal" onclick="switchTab('journal');closeMobileDrawer()">✍️ 기록</button>
+        <button class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm text-left" data-tab="assets" onclick="switchTab('assets');closeMobileDrawer()">💼 자산(온비아랑)</button>
+      </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <main id="mainContent" class="flex-1 overflow-y-auto p-3 sm:p-5 lg:p-6 pb-24 lg:pb-10 max-w-[1440px] w-full mx-auto space-y-5">
+      <!-- Dynamic Content Rendered Here -->
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation (5 Core Tabs) -->
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-white/95 dark:bg-navy-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 grid grid-cols-5 text-[11px]">
+    <button class="mobile-tab active flex flex-col items-center justify-center gap-0.5" data-tab="today" onclick="switchTab('today')"><span class="text-lg">📌</span><span>오늘</span></button>
+    <button class="mobile-tab flex flex-col items-center justify-center gap-0.5 text-slate-400" data-tab="swing" onclick="switchTab('swing')"><span class="text-lg">🎯</span><span>Swing</span></button>
+    <button class="mobile-tab flex flex-col items-center justify-center gap-0.5 text-slate-400" data-tab="market" onclick="switchTab('market')"><span class="text-lg">🌍</span><span>시장</span></button>
+    <button class="mobile-tab flex flex-col items-center justify-center gap-0.5 text-slate-400" data-tab="companies" onclick="switchTab('companies')"><span class="text-lg">🏢</span><span>기업</span></button>
+    <button class="mobile-tab flex flex-col items-center justify-center gap-0.5 text-slate-400" data-tab="assets" onclick="switchTab('assets')"><span class="text-lg">💼</span><span>자산</span></button>
+  </nav>
+
+  <!-- News / Detail Modal -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="glass-card rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl max-h-[85vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div id="modalBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full badge-green">뉴스</div>
+        <button onclick="closeDetailModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+      <h3 id="modalTitle" class="text-lg font-extrabold leading-snug"></h3>
+      <div id="modalMeta" class="text-xs text-slate-400"></div>
+      <p id="modalBody" class="text-sm leading-relaxed text-slate-700 dark:text-slate-300"></p>
+      <div id="modalExtra" class="pt-2"></div>
+    </div>
+  </div>
+
+  <!-- Google Sheets Sync Modal -->
+  <div id="syncModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="glass-card rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold">☁️ Google Sheets 양방향 동기화 (PC ↔ 모바일)</h3>
+          <p class="text-xs text-slate-400 mt-0.5">기록·자산·스크랩·메모만 내 비공개 구글 시트에 안전하게 저장됩니다.</p>
+        </div>
+        <button onclick="closeSyncModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">1) Google Apps Script 웹 앱 URL</label>
+          <input id="inputSyncUrl" type="url" placeholder="https://script.google.com/macros/s/...../exec" class="w-full text-xs rounded-lg px-3 py-2 bg-slate-100 dark:bg-navy-950 border border-slate-300 dark:border-slate-700" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">2) 비밀 토큰 (Code.gs의 SECRET_TOKEN과 동일)</label>
+          <input id="inputSyncToken" type="password" placeholder="본인만 아는 비밀번호 입력" class="w-full text-xs rounded-lg px-3 py-2 bg-slate-100 dark:bg-navy-950 border border-slate-300 dark:border-slate-700" />
+        </div>
+        <label class="flex items-center gap-2 text-xs cursor-pointer">
+          <input id="inputAutoSync" type="checkbox" class="rounded accent-sky-500" />
+          <span>데이터 수정 시 구글 시트에 자동 저장 & 접속 시 자동 불러오기</span>
+        </label>
+      </div>
+
+      <div id="syncFeedback" class="hidden text-xs p-2.5 rounded-lg"></div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="saveSyncConfigAndTest()" class="py-2 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white">설정 저장 & 연결 테스트</button>
+        <button onclick="pullFromSheet(true)" class="py-2 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">⬇️ 시트에서 불러오기</button>
+        <button onclick="pushToSheet(true)" class="py-2 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white">⬆️ 시트로 지금 저장</button>
+        <button onclick="exportLocalJson()" class="py-2 rounded-lg text-xs font-bold bg-slate-200 dark:bg-navy-800 hover:bg-slate-300 dark:hover:bg-navy-700">💾 JSON 파일 백업</button>
+      </div>
+
+      <div class="border-t border-slate-200 dark:border-slate-800 pt-3 flex items-center justify-between">
+        <span class="text-[11px] text-slate-400">백업 파일에서 복원하기:</span>
+        <label class="text-xs font-semibold text-sky-400 cursor-pointer hover:underline">
+          JSON 불러오기 <input type="file" accept=".json" class="hidden" onchange="importLocalJson(event)" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-20 lg:bottom-6 right-4 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-sky-600 text-white text-xs font-bold shadow-xl"></div>
+
+<script>
+/* ================= INITIAL SEED & STATE ================= */
+const FALLBACK_DATA = {
+  "meta": {
+    "updated_at": "2026-12-27 23:30 KST",
+    "slot_label": "초기 시드 데이터 (Actions 첫 실행 시 자동 갱신)",
+    "version": "v0.3 Live",
+    "data_source": "Initial Seed → GitHub Actions 자동 연동 대기"
+  },
+  "macro": {
+    "regime": "yellow",
+    "regime_title": "혼조 국면 (Yellow · 신중 3분할)",
+    "entry_ratio": 30,
+    "split_count": 3,
+    "cash_floor": 30,
+    "green_count": 3,
+    "red_count": 0,
+    "analyst_comment": "거시 5대 지표가 혼조세(안정 3 / 경계 2 / 역풍 0)입니다. 종목별 차별화 장세이므로 미시 실적이 확실한 종목만 1차 30% 비중, 3회 분할로 접근하세요.",
+    "redteam_warning": "혼조장에서는 하루 등락에 흔들려 잦은 매매를 하기 쉽습니다. 진입 전 정한 2~3개 촉매가 훼손되지 않았다면 노이즈에 반응하지 마세요.",
+    "indicators": [
+      {
+        "id": "us10y",
+        "name": "미국채 10년물",
+        "symbol": "^TNX",
+        "value": 4.24,
+        "display": "4.24%",
+        "change_pct": -0.47,
+        "change_text": "-0.02%p",
+        "status": "yellow",
+        "signal_label": "경계 (4.05~4.5%)",
+        "desc": "밸류에이션 할인율 기준. 4.5% 돌파 시 성장주 압박."
+      },
+      {
+        "id": "usdkrw",
+        "name": "원/달러 환율",
+        "symbol": "KRW=X",
+        "value": 1412.5,
+        "display": "1,412.5원",
+        "change_pct": -0.21,
+        "change_text": "-0.21%",
+        "status": "yellow",
+        "signal_label": "경계 (1,360~1,430)",
+        "desc": "외국인 수급 핵심 변수. 1,430원 상회 시 국내 증시 경계."
+      },
+      {
+        "id": "wti",
+        "name": "WTI 국제유가",
+        "symbol": "CL=F",
+        "value": 70.4,
+        "display": "$70.40",
+        "change_pct": 0.35,
+        "change_text": "+0.35%",
+        "status": "green",
+        "signal_label": "안정 (<$75)",
+        "desc": "인플레이션 선행 변수. 배럴당 $88 돌파 시 금리 인하 제약."
+      },
+      {
+        "id": "btc",
+        "name": "비트코인 (유동성)",
+        "symbol": "BTC-USD",
+        "value": 96400,
+        "display": "$96,400",
+        "change_pct": 1.45,
+        "change_text": "+1.45%",
+        "status": "green",
+        "signal_label": "유동성 순풍 (>20MA)",
+        "desc": "글로벌 위험선호·유동성 바로미터. 20일선 상회 여부 점검."
+      },
+      {
+        "id": "vix",
+        "name": "VIX (변동성·변수)",
+        "symbol": "^VIX",
+        "value": 15.2,
+        "display": "15.20",
+        "change_pct": -2.1,
+        "change_text": "-2.10%",
+        "status": "green",
+        "signal_label": "평온 (<17)",
+        "desc": "시장 공포·돌발 변수 지수. 24 이상 급등 시 방어 태세 전환."
+      }
+    ]
+  },
+  "indices": [
+    {
+      "name": "KOSPI",
+      "symbol": "^KS11",
+      "value": 2512.4,
+      "change_pct": 0.62,
+      "currency": "pt"
+    },
+    {
+      "name": "KOSDAQ",
+      "symbol": "^KQ11",
+      "value": 718.85,
+      "change_pct": 0.94,
+      "currency": "pt"
+    },
+    {
+      "name": "S&P 500",
+      "symbol": "^GSPC",
+      "value": 6045.2,
+      "change_pct": 0.41,
+      "currency": "pt"
+    },
+    {
+      "name": "NASDAQ",
+      "symbol": "^IXIC",
+      "value": 19890.5,
+      "change_pct": 0.78,
+      "currency": "pt"
+    },
+    {
+      "name": "필라델피아 반도체",
+      "symbol": "^SOX",
+      "value": 5185.3,
+      "change_pct": 1.35,
+      "currency": "pt"
+    },
+    {
+      "name": "금 선물 (Gold)",
+      "symbol": "GC=F",
+      "value": 2648.5,
+      "change_pct": 0.25,
+      "currency": "$"
+    }
+  ],
+  "sectors": [
+    {
+      "name": "반도체 (SOXX)",
+      "ticker": "SOXX",
+      "change_1d": 1.42,
+      "change_5d": 3.25,
+      "trend": "강세"
+    },
+    {
+      "name": "빅테크/IT (XLK)",
+      "ticker": "XLK",
+      "change_1d": 0.85,
+      "change_5d": 2.1,
+      "trend": "강세"
+    },
+    {
+      "name": "커뮤니케이션 (XLC)",
+      "ticker": "XLC",
+      "change_1d": 0.6,
+      "change_5d": 1.85,
+      "trend": "강세"
+    },
+    {
+      "name": "금융 (XLF)",
+      "ticker": "XLF",
+      "change_1d": 0.31,
+      "change_5d": 1.12,
+      "trend": "보합"
+    },
+    {
+      "name": "산업재 (XLI)",
+      "ticker": "XLI",
+      "change_1d": 0.22,
+      "change_5d": 0.74,
+      "trend": "보합"
+    },
+    {
+      "name": "임의소비재 (XLY)",
+      "ticker": "XLY",
+      "change_1d": -0.15,
+      "change_5d": 0.42,
+      "trend": "보합"
+    },
+    {
+      "name": "유틸리티 (XLU)",
+      "ticker": "XLU",
+      "change_1d": 0.18,
+      "change_5d": -0.25,
+      "trend": "보합"
+    },
+    {
+      "name": "헬스케어 (XLV)",
+      "ticker": "XLV",
+      "change_1d": -0.34,
+      "change_5d": -0.88,
+      "trend": "보합"
+    },
+    {
+      "name": "소재 (XLB)",
+      "ticker": "XLB",
+      "change_1d": -0.52,
+      "change_5d": -1.4,
+      "trend": "보합"
+    },
+    {
+      "name": "에너지 (XLE)",
+      "ticker": "XLE",
+      "change_1d": -0.78,
+      "change_5d": -2.15,
+      "trend": "약세"
+    }
+  ],
+  "swing": {
+    "criteria": [
+      "1. U자형 눌림목 형성",
+      "2. 1~2주 단기 모멘텀",
+      "3. 20일선·바닥 지지",
+      "4. 재료 50 : 차트 50",
+      "5. 상위 TOP 3 압축",
+      "6. 🟢1차 · 🔵2차 · 🔴손절 타점"
+    ],
+    "top3": [
+      {
+        "rank": 1,
+        "name": "NVIDIA",
+        "ticker": "NVDA",
+        "market": "NASDAQ",
+        "currency": "USD",
+        "price": 139.5,
+        "change_pct": 1.45,
+        "score_total": 92,
+        "score_catalyst": 48,
+        "score_chart": 44,
+        "ma20": 137.2,
+        "rsi14": 53.2,
+        "entry1": 138.5,
+        "entry2": 132.2,
+        "stop": 125.6,
+        "target": 156.5,
+        "rr_ratio": 1.4,
+        "catalyst": "차세대 GPU 출하 가속화, 소버린 AI 수요, 데이터센터 매출 서프라이즈",
+        "chart_note": "20일선 대비 +1.7% 위치, RSI 53.2. 20일선 부근 U자형 눌림목 지지 구간.",
+        "redteam": "빅테크 자체 ASIC 칩 비중 확대 및 AI 수익화(ROI) 의구심 부각 시 높은 기대치가 조정의 빌미가 됨."
+      },
+      {
+        "rank": 2,
+        "name": "SK하이닉스",
+        "ticker": "000660.KS",
+        "market": "KRX",
+        "currency": "KRW",
+        "price": 179500,
+        "change_pct": 1.85,
+        "score_total": 90,
+        "score_catalyst": 46,
+        "score_chart": 44,
+        "ma20": 176200,
+        "rsi14": 54.0,
+        "entry1": 177900,
+        "entry2": 169900,
+        "stop": 161400,
+        "target": 201000,
+        "rr_ratio": 1.4,
+        "catalyst": "차세대 HBM4 조기 양산 로드맵 및 빅테크 분기 설비투자 가이던스 상향",
+        "chart_note": "20일선 대비 +1.9% 위치, RSI 54.0. 20일선 부근 U자형 눌림목 지지 구간.",
+        "redteam": "이익 사이클 피크아웃 우려가 선반영될 때 멀티플 축소 속도가 매우 빠름. 고객사 CapEx 둔화 신호 시 즉시 비중 축소."
+      },
+      {
+        "rank": 3,
+        "name": "삼성전자",
+        "ticker": "005930.KS",
+        "market": "KRX",
+        "currency": "KRW",
+        "price": 56200,
+        "change_pct": 1.08,
+        "score_total": 85,
+        "score_catalyst": 42,
+        "score_chart": 43,
+        "ma20": 55400,
+        "rsi14": 49.5,
+        "entry1": 55900,
+        "entry2": 53400,
+        "stop": 50700,
+        "target": 63200,
+        "rr_ratio": 1.4,
+        "catalyst": "AI 서버 메모리 출하량 반등, HBM 고객사 퀄 모멘텀 및 주주환원(자사주)",
+        "chart_note": "20일선 대비 +1.4% 위치, RSI 49.5. 20일선 부근 U자형 눌림목 지지 구간.",
+        "redteam": "과거 'PBR 1.1배 = 무조건 반등' 공식은 HBM 기술 격차가 구조화되면 깨질 수 있음. 퀄 지연 시 가치함정 경계."
+      }
+    ],
+    "watchlist": [
+      {
+        "rank": 1,
+        "name": "NVIDIA",
+        "ticker": "NVDA",
+        "market": "NASDAQ",
+        "currency": "USD",
+        "price": 139.5,
+        "change_pct": 1.45,
+        "score_total": 92,
+        "score_catalyst": 48,
+        "score_chart": 44,
+        "ma20": 137.2,
+        "rsi14": 53.2,
+        "entry1": 138.5,
+        "entry2": 132.2,
+        "stop": 125.6,
+        "target": 156.5,
+        "rr_ratio": 1.4,
+        "catalyst": "차세대 GPU 출하 가속화",
+        "chart_note": "20일선 지지 양호",
+        "redteam": "ASIC 경쟁 확대 주시"
+      },
+      {
+        "rank": 2,
+        "name": "SK하이닉스",
+        "ticker": "000660.KS",
+        "market": "KRX",
+        "currency": "KRW",
+        "price": 179500,
+        "change_pct": 1.85,
+        "score_total": 90,
+        "score_catalyst": 46,
+        "score_chart": 44,
+        "ma20": 176200,
+        "rsi14": 54.0,
+        "entry1": 177900,
+        "entry2": 169900,
+        "stop": 161400,
+        "target": 201000,
+        "rr_ratio": 1.4,
+        "catalyst": "HBM4 조기 양산 로드맵",
+        "chart_note": "20일선 지지 양호",
+        "redteam": "CapEx 피크아웃 경계"
+      },
+      {
+        "rank": 3,
+        "name": "삼성전자",
+        "ticker": "005930.KS",
+        "market": "KRX",
+        "currency": "KRW",
+        "price": 56200,
+        "change_pct": 1.08,
+        "score_total": 85,
+        "score_catalyst": 42,
+        "score_chart": 43,
+        "ma20": 55400,
+        "rsi14": 49.5,
+        "entry1": 55900,
+        "entry2": 53400,
+        "stop": 50700,
+        "target": 63200,
+        "rr_ratio": 1.4,
+        "catalyst": "HBM 퀄 모멘텀·자사주",
+        "chart_note": "바닥 다지기 후 반등",
+        "redteam": "가치함정 여부 퀄 확인"
+      },
+      {
+        "rank": 4,
+        "name": "ASML",
+        "ticker": "ASML",
+        "market": "NASDAQ",
+        "currency": "USD",
+        "price": 712.0,
+        "change_pct": 0.95,
+        "score_total": 82,
+        "score_catalyst": 42,
+        "score_chart": 40,
+        "ma20": 702.0,
+        "rsi14": 51.4,
+        "entry1": 709.0,
+        "entry2": 677.0,
+        "stop": 643.0,
+        "target": 801.0,
+        "rr_ratio": 1.39,
+        "catalyst": "High-NA EUV 매출 인식",
+        "chart_note": "20일선 회복 구간",
+        "redteam": "수출 규제 변수"
+      },
+      {
+        "rank": 5,
+        "name": "삼성전기",
+        "ticker": "009150.KS",
+        "market": "KRX",
+        "currency": "KRW",
+        "price": 128500,
+        "change_pct": 0.78,
+        "score_total": 80,
+        "score_catalyst": 40,
+        "score_chart": 40,
+        "ma20": 126400,
+        "rsi14": 50.8,
+        "entry1": 127600,
+        "entry2": 121800,
+        "stop": 115700,
+        "target": 144200,
+        "rr_ratio": 1.39,
+        "catalyst": "AI 서버 MLCC 가동률 상승",
+        "chart_note": "U자형 바닥 형성",
+        "redteam": "IT 세트 수요 지연"
+      },
+      {
+        "rank": 6,
+        "name": "Micron",
+        "ticker": "MU",
+        "market": "NASDAQ",
+        "currency": "USD",
+        "price": 98.4,
+        "change_pct": -0.45,
+        "score_total": 78,
+        "score_catalyst": 41,
+        "score_chart": 37,
+        "ma20": 100.5,
+        "rsi14": 44.2,
+        "entry1": 98.4,
+        "entry2": 93.9,
+        "stop": 89.2,
+        "target": 111.2,
+        "rr_ratio": 1.39,
+        "catalyst": "HBM 매출 비중 확대",
+        "chart_note": "20일선 하단 눌림",
+        "redteam": "메모리 사이클 변동성"
+      },
+      {
+        "rank": 7,
+        "name": "두산로보틱스",
+        "ticker": "454910.KS",
+        "market": "KRX",
+        "currency": "KRW",
+        "price": 64200,
+        "change_pct": 2.15,
+        "score_total": 75,
+        "score_catalyst": 37,
+        "score_chart": 38,
+        "ma20": 62800,
+        "rsi14": 56.4,
+        "entry1": 63400,
+        "entry2": 60500,
+        "stop": 57500,
+        "target": 71600,
+        "rr_ratio": 1.39,
+        "catalyst": "피지컬 AI 협동로봇 수주",
+        "chart_note": "단기 모멘텀 유입",
+        "redteam": "고밸류 변동성 주의"
+      }
+    ]
+  },
+  "companies": [
+    {
+      "ticker": "005930.KS",
+      "name": "삼성전자",
+      "sector": "반도체 · 종합전자",
+      "market": "KRX",
+      "currency": "KRW",
+      "price": 56200,
+      "change_pct": 1.08,
+      "per": 11.4,
+      "pbr": 1.02,
+      "div_yield": 2.55,
+      "market_cap_str": "335.5조원",
+      "high_52w": 88800,
+      "low_52w": 49900,
+      "ma20": 55400,
+      "ma60": 57800,
+      "rsi14": 49.5,
+      "prices_30d": [
+        53200,
+        53600,
+        54100,
+        53800,
+        54500,
+        55000,
+        54700,
+        54200,
+        53900,
+        54400,
+        54900,
+        55200,
+        55600,
+        55100,
+        54800,
+        55300,
+        55800,
+        56000,
+        55500,
+        55700,
+        56100,
+        55900,
+        55400,
+        55600,
+        55800,
+        56000,
+        55700,
+        55900,
+        55600,
+        56200
+      ],
+      "dates_30d": [
+        "D-30",
+        "D-29",
+        "D-28",
+        "D-27",
+        "D-26",
+        "D-25",
+        "D-24",
+        "D-23",
+        "D-22",
+        "D-21",
+        "D-20",
+        "D-19",
+        "D-18",
+        "D-17",
+        "D-16",
+        "D-15",
+        "D-14",
+        "D-13",
+        "D-12",
+        "D-11",
+        "D-10",
+        "D-9",
+        "D-8",
+        "D-7",
+        "D-6",
+        "D-5",
+        "D-4",
+        "D-3",
+        "D-2",
+        "D-1"
+      ],
+      "thesis": "HBM3E 공급 확대 및 범용 메모리 재고 정상화. 역사적 PBR 하단 구간으로 하방 경직성과 안전마진 확보.",
+      "catalyst": "AI 서버 메모리 출하량 반등, HBM 고객사 퀄 모멘텀 및 주주환원(자사주)",
+      "redteam": "과거 'PBR 1.1배 = 무조건 반등' 공식은 HBM 기술 격차가 구조화되면 깨질 수 있음. 퀄 지연 시 가치함정 경계.",
+      "checks": [
+        {
+          "label": "안전마진 (52주 고점 대비 여력)",
+          "pass": true
+        },
+        {
+          "label": "20일선 추세/눌림 지지",
+          "pass": true
+        },
+        {
+          "label": "과매수 회피 (RSI < 68)",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "ticker": "000660.KS",
+      "name": "SK하이닉스",
+      "sector": "반도체 · HBM 리더",
+      "market": "KRX",
+      "currency": "KRW",
+      "price": 179500,
+      "change_pct": 1.85,
+      "per": 8.9,
+      "pbr": 1.92,
+      "div_yield": 0.72,
+      "market_cap_str": "130.7조원",
+      "high_52w": 248500,
+      "low_52w": 132000,
+      "ma20": 176200,
+      "ma60": 181000,
+      "rsi14": 54.0,
+      "prices_30d": [
+        168000,
+        170000,
+        171500,
+        169500,
+        172000,
+        174000,
+        173000,
+        171000,
+        173500,
+        175000,
+        176000,
+        174500,
+        177000,
+        178500,
+        176000,
+        175000,
+        176500,
+        177500,
+        178000,
+        176000,
+        175500,
+        177000,
+        178000,
+        177500,
+        176500,
+        178000,
+        177000,
+        178200,
+        176200,
+        179500
+      ],
+      "dates_30d": [
+        "D-30",
+        "D-29",
+        "D-28",
+        "D-27",
+        "D-26",
+        "D-25",
+        "D-24",
+        "D-23",
+        "D-22",
+        "D-21",
+        "D-20",
+        "D-19",
+        "D-18",
+        "D-17",
+        "D-16",
+        "D-15",
+        "D-14",
+        "D-13",
+        "D-12",
+        "D-11",
+        "D-10",
+        "D-9",
+        "D-8",
+        "D-7",
+        "D-6",
+        "D-5",
+        "D-4",
+        "D-3",
+        "D-2",
+        "D-1"
+      ],
+      "thesis": "AI 가속기용 HBM 시장 지배력과 높은 영업이익률 지속. 글로벌 AI CAPEX 증가의 최대 직접 수혜.",
+      "catalyst": "차세대 HBM4 조기 양산 로드맵 및 빅테크 분기 설비투자 가이던스 상향",
+      "redteam": "이익 사이클 피크아웃 우려가 선반영될 때 멀티플 축소 속도가 매우 빠름. 고객사 CapEx 둔화 신호 시 즉시 비중 축소.",
+      "checks": [
+        {
+          "label": "안전마진 (52주 고점 대비 여력)",
+          "pass": true
+        },
+        {
+          "label": "20일선 추세/눌림 지지",
+          "pass": true
+        },
+        {
+          "label": "과매수 회피 (RSI < 68)",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "ticker": "NVDA",
+      "name": "NVIDIA",
+      "sector": "AI 반도체 · GPU",
+      "market": "NASDAQ",
+      "currency": "USD",
+      "price": 139.5,
+      "change_pct": 1.45,
+      "per": 47.2,
+      "pbr": 42.1,
+      "div_yield": 0.03,
+      "market_cap_str": "$3.42T",
+      "high_52w": 152.89,
+      "low_52w": 75.6,
+      "ma20": 137.2,
+      "ma60": 133.4,
+      "rsi14": 53.2,
+      "prices_30d": [
+        132,
+        134,
+        135,
+        133,
+        136,
+        138,
+        137,
+        135,
+        134,
+        136,
+        139,
+        141,
+        140,
+        138,
+        137,
+        139,
+        140,
+        138,
+        136,
+        137,
+        138,
+        139,
+        137,
+        136,
+        138,
+        139,
+        138,
+        137.5,
+        137.5,
+        139.5
+      ],
+      "dates_30d": [
+        "D-30",
+        "D-29",
+        "D-28",
+        "D-27",
+        "D-26",
+        "D-25",
+        "D-24",
+        "D-23",
+        "D-22",
+        "D-21",
+        "D-20",
+        "D-19",
+        "D-18",
+        "D-17",
+        "D-16",
+        "D-15",
+        "D-14",
+        "D-13",
+        "D-12",
+        "D-11",
+        "D-10",
+        "D-9",
+        "D-8",
+        "D-7",
+        "D-6",
+        "D-5",
+        "D-4",
+        "D-3",
+        "D-2",
+        "D-1"
+      ],
+      "thesis": "CUDA 생태계와 차세대 AI 아키텍처로 데이터센터 AI 칩 사실상 독점. 압도적 마진과 현금창출력.",
+      "catalyst": "차세대 GPU 출하 가속화, 소버린 AI 수요, 데이터센터 매출 서프라이즈",
+      "redteam": "빅테크 자체 ASIC 칩 비중 확대 및 AI 수익화(ROI) 의구심 부각 시 높은 기대치가 조정의 빌미가 됨.",
+      "checks": [
+        {
+          "label": "안전마진 (52주 고점 대비 여력)",
+          "pass": true
+        },
+        {
+          "label": "20일선 추세/눌림 지지",
+          "pass": true
+        },
+        {
+          "label": "과매수 회피 (RSI < 68)",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "ticker": "ASML",
+      "name": "ASML",
+      "sector": "반도체 장비 · EUV 독점",
+      "market": "NASDAQ",
+      "currency": "USD",
+      "price": 712.0,
+      "change_pct": 0.95,
+      "per": 34.8,
+      "pbr": 16.5,
+      "div_yield": 0.96,
+      "market_cap_str": "$281.4B",
+      "high_52w": 1110.09,
+      "low_52w": 645.45,
+      "ma20": 702.0,
+      "ma60": 728.0,
+      "rsi14": 51.4,
+      "prices_30d": [
+        680,
+        685,
+        690,
+        684,
+        688,
+        695,
+        692,
+        689,
+        694,
+        700,
+        705,
+        702,
+        698,
+        696,
+        701,
+        704,
+        708,
+        705,
+        700,
+        703,
+        706,
+        704,
+        702,
+        705,
+        708,
+        706,
+        709,
+        707,
+        705,
+        712
+      ],
+      "dates_30d": [
+        "D-30",
+        "D-29",
+        "D-28",
+        "D-27",
+        "D-26",
+        "D-25",
+        "D-24",
+        "D-23",
+        "D-22",
+        "D-21",
+        "D-20",
+        "D-19",
+        "D-18",
+        "D-17",
+        "D-16",
+        "D-15",
+        "D-14",
+        "D-13",
+        "D-12",
+        "D-11",
+        "D-10",
+        "D-9",
+        "D-8",
+        "D-7",
+        "D-6",
+        "D-5",
+        "D-4",
+        "D-3",
+        "D-2",
+        "D-1"
+      ],
+      "thesis": "첨단 노광장비(EUV·High-NA EUV) 글로벌 유일 독점 기업. 장기 반도체 미세화의 필수 관문.",
+      "catalyst": "파운드리 선단 공정 수주 회복 및 High-NA EUV 매출 본격 인식",
+      "redteam": "대중 수출 규제 강화 및 파운드리 고객사 설비투자 지연 시 분기 수주액 급감 리스크.",
+      "checks": [
+        {
+          "label": "안전마진 (52주 고점 대비 여력)",
+          "pass": true
+        },
+        {
+          "label": "20일선 추세/눌림 지지",
+          "pass": true
+        },
+        {
+          "label": "과매수 회피 (RSI < 68)",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "ticker": "MU",
+      "name": "Micron",
+      "sector": "메모리 반도체 · HBM",
+      "market": "NASDAQ",
+      "currency": "USD",
+      "price": 98.4,
+      "change_pct": -0.45,
+      "per": 18.2,
+      "pbr": 2.35,
+      "div_yield": 0.47,
+      "market_cap_str": "$109.2B",
+      "high_52w": 157.54,
+      "low_52w": 84.12,
+      "ma20": 100.5,
+      "ma60": 102.8,
+      "rsi14": 44.2,
+      "prices_30d": [
+        104,
+        103,
+        102,
+        101,
+        103,
+        104,
+        102,
+        100,
+        99,
+        101,
+        102,
+        101,
+        100,
+        99,
+        98,
+        99,
+        100,
+        101,
+        100,
+        99,
+        98.5,
+        99.2,
+        99.8,
+        99.0,
+        98.5,
+        99.1,
+        98.8,
+        99.0,
+        98.8,
+        98.4
+      ],
+      "dates_30d": [
+        "D-30",
+        "D-29",
+        "D-28",
+        "D-27",
+        "D-26",
+        "D-25",
+        "D-24",
+        "D-23",
+        "D-22",
+        "D-21",
+        "D-20",
+        "D-19",
+        "D-18",
+        "D-17",
+        "D-16",
+        "D-15",
+        "D-14",
+        "D-13",
+        "D-12",
+        "D-11",
+        "D-10",
+        "D-9",
+        "D-8",
+        "D-7",
+        "D-6",
+        "D-5",
+        "D-4",
+        "D-3",
+        "D-2",
+        "D-1"
+      ],
+      "thesis": "미국 유일 메모리 제조사로 HBM 시장 점유율 급상승 중. AI 데이터센터 SSD 및 DRAM 가격 상승 수혜.",
+      "catalyst": "HBM 매출 비중 확대 및 데이터센터용 고용량 메모리 마진 개선",
+      "redteam": "메모리 업황 특유의 높은 사이클 변동성. PC/모바일 재고 조정 재발 시 주가 급락 가능.",
+      "checks": [
+        {
+          "label": "안전마진 (52주 고점 대비 여력)",
+          "pass": true
+        },
+        {
+          "label": "20일선 추세/눌림 지지",
+          "pass": true
+        },
+        {
+          "label": "과매수 회피 (RSI < 68)",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "ticker": "009150.KS",
+      "name": "삼성전기",
+      "sector": "IT부품 · MLCC/기판",
+      "market": "KRX",
+      "currency": "KRW",
+      "price": 128500,
+      "change_pct": 0.78,
+      "per": 15.2,
+      "pbr": 1.12,
+      "div_yield": 0.9,
+      "market_cap_str": "9.6조원",
+      "high_52w": 172000,
+      "low_52w": 114000,
+      "ma20": 126400,
+      "ma60": 131000,
+      "rsi14": 50.8,
+      "prices_30d": [
+        122000,
+        123000,
+        122500,
+        124000,
+        125000,
+        124500,
+        123500,
+        124000,
+        125500,
+        126000,
+        125000,
+        126500,
+        127000,
+        126000,
+        125500,
+        126000,
+        127500,
+        128000,
+        127000,
+        126500,
+        127000,
+        127500,
+        126800,
+        127200,
+        127800,
+        128000,
+        127400,
+        127900,
+        127500,
+        128500
+      ],
+      "dates_30d": [
+        "D-30",
+        "D-29",
+        "D-28",
+        "D-27",
+        "D-26",
+        "D-25",
+        "D-24",
+        "D-23",
+        "D-22",
+        "D-21",
+        "D-20",
+        "D-19",
+        "D-18",
+        "D-17",
+        "D-16",
+        "D-15",
+        "D-14",
+        "D-13",
+        "D-12",
+        "D-11",
+        "D-10",
+        "D-9",
+        "D-8",
+        "D-7",
+        "D-6",
+        "D-5",
+        "D-4",
+        "D-3",
+        "D-2",
+        "D-1"
+      ],
+      "thesis": "AI 서버용 고부가 MLCC 및 FC-BGA 기판 비중 확대. 전장·서버 믹스 개선으로 실적 체질 전환 중.",
+      "catalyst": "AI 서버·전장용 MLCC 가동률 상승 및 환율 우호적 수혜",
+      "redteam": "스마트폰·PC 등 IT 세트 수요 회복이 지연되면 실적 반등 탄력이 기대치에 못 미칠 수 있음.",
+      "checks": [
+        {
+          "label": "안전마진 (52주 고점 대비 여력)",
+          "pass": true
+        },
+        {
+          "label": "20일선 추세/눌림 지지",
+          "pass": true
+        },
+        {
+          "label": "과매수 회피 (RSI < 68)",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "ticker": "454910.KS",
+      "name": "두산로보틱스",
+      "sector": "로봇 · 자동화",
+      "market": "KRX",
+      "currency": "KRW",
+      "price": 64200,
+      "change_pct": 2.15,
+      "per": null,
+      "pbr": 9.8,
+      "div_yield": null,
+      "market_cap_str": "4.2조원",
+      "high_52w": 106000,
+      "low_52w": 52400,
+      "ma20": 62800,
+      "ma60": 65500,
+      "rsi14": 56.4,
+      "prices_30d": [
+        58500,
+        59000,
+        59800,
+        59200,
+        60100,
+        61000,
+        60500,
+        60000,
+        61200,
+        61800,
+        62400,
+        61900,
+        62500,
+        63000,
+        62200,
+        61800,
+        62400,
+        63100,
+        62900,
+        62500,
+        63000,
+        63500,
+        62800,
+        63200,
+        63600,
+        63100,
+        63400,
+        62900,
+        62850,
+        64200
+      ],
+      "dates_30d": [
+        "D-30",
+        "D-29",
+        "D-28",
+        "D-27",
+        "D-26",
+        "D-25",
+        "D-24",
+        "D-23",
+        "D-22",
+        "D-21",
+        "D-20",
+        "D-19",
+        "D-18",
+        "D-17",
+        "D-16",
+        "D-15",
+        "D-14",
+        "D-13",
+        "D-12",
+        "D-11",
+        "D-10",
+        "D-9",
+        "D-8",
+        "D-7",
+        "D-6",
+        "D-5",
+        "D-4",
+        "D-3",
+        "D-2",
+        "D-1"
+      ],
+      "thesis": "협동로봇 글로벌 톱티어 라인업 보유 및 북미·유럽 유통망 확장. 피지컬 AI 테마 핵심 모멘텀.",
+      "catalyst": "글로벌 제조 자동화 수주 확대 및 AI 기반 로봇 솔루션 상용화",
+      "redteam": "전통 밸류에이션(PER/PBR) 기준 고평가 영역으로 금리 상승 시 변동성 급확대. 철저히 손절선 준수 필수.",
+      "checks": [
+        {
+          "label": "안전마진 (52주 고점 대비 여력)",
+          "pass": true
+        },
+        {
+          "label": "20일선 추세/눌림 지지",
+          "pass": true
+        },
+        {
+          "label": "과매수 회피 (RSI < 68)",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "ticker": "SCHD",
+      "name": "SCHD (미국 배당성장)",
+      "sector": "가치 · 배당성장 ETF",
+      "market": "NYSE",
+      "currency": "USD",
+      "price": 28.45,
+      "change_pct": 0.32,
+      "per": 16.4,
+      "pbr": 3.1,
+      "div_yield": 3.55,
+      "market_cap_str": "$64.5B",
+      "high_52w": 29.72,
+      "low_52w": 24.8,
+      "ma20": 28.2,
+      "ma60": 28.05,
+      "rsi14": 52.1,
+      "prices_30d": [
+        27.9,
+        28.0,
+        28.1,
+        28.0,
+        28.2,
+        28.3,
+        28.2,
+        28.1,
+        28.0,
+        28.1,
+        28.2,
+        28.3,
+        28.4,
+        28.3,
+        28.2,
+        28.1,
+        28.2,
+        28.3,
+        28.4,
+        28.3,
+        28.2,
+        28.3,
+        28.4,
+        28.35,
+        28.4,
+        28.3,
+        28.35,
+        28.4,
+        28.36,
+        28.45
+      ],
+      "dates_30d": [
+        "D-30",
+        "D-29",
+        "D-28",
+        "D-27",
+        "D-26",
+        "D-25",
+        "D-24",
+        "D-23",
+        "D-22",
+        "D-21",
+        "D-20",
+        "D-19",
+        "D-18",
+        "D-17",
+        "D-16",
+        "D-15",
+        "D-14",
+        "D-13",
+        "D-12",
+        "D-11",
+        "D-10",
+        "D-9",
+        "D-8",
+        "D-7",
+        "D-6",
+        "D-5",
+        "D-4",
+        "D-3",
+        "D-2",
+        "D-1"
+      ],
+      "thesis": "10년 이상 연속 배당 및 현금흐름·ROE가 검증된 미국 우량 가치주 100종목 분산 투자.",
+      "catalyst": "금리 안정화 및 기술주→가치주 순환매 시 방어력과 배당 성장 동시 확보",
+      "redteam": "AI 빅테크 강세장에서는 지수 대비 상대 수익률이 크게 소외될 수 있어 핵심 방어 자산으로만 활용.",
+      "checks": [
+        {
+          "label": "안전마진 (52주 고점 대비 여력)",
+          "pass": true
+        },
+        {
+          "label": "20일선 추세/눌림 지지",
+          "pass": true
+        },
+        {
+          "label": "과매수 회피 (RSI < 68)",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "ticker": "JEPI",
+      "name": "JEPI (저변동 월배당)",
+      "sector": "커버드콜 · 인컴 ETF",
+      "market": "NYSE",
+      "currency": "USD",
+      "price": 58.6,
+      "change_pct": 0.18,
+      "per": 18.1,
+      "pbr": null,
+      "div_yield": 7.35,
+      "market_cap_str": "$36.8B",
+      "high_52w": 60.1,
+      "low_52w": 54.2,
+      "ma20": 58.3,
+      "ma60": 58.1,
+      "rsi14": 51.0,
+      "prices_30d": [
+        58.0,
+        58.1,
+        58.2,
+        58.1,
+        58.2,
+        58.3,
+        58.4,
+        58.2,
+        58.1,
+        58.2,
+        58.3,
+        58.4,
+        58.5,
+        58.4,
+        58.3,
+        58.2,
+        58.3,
+        58.4,
+        58.5,
+        58.4,
+        58.3,
+        58.4,
+        58.5,
+        58.45,
+        58.5,
+        58.4,
+        58.45,
+        58.5,
+        58.5,
+        58.6
+      ],
+      "dates_30d": [
+        "D-30",
+        "D-29",
+        "D-28",
+        "D-27",
+        "D-26",
+        "D-25",
+        "D-24",
+        "D-23",
+        "D-22",
+        "D-21",
+        "D-20",
+        "D-19",
+        "D-18",
+        "D-17",
+        "D-16",
+        "D-15",
+        "D-14",
+        "D-13",
+        "D-12",
+        "D-11",
+        "D-10",
+        "D-9",
+        "D-8",
+        "D-7",
+        "D-6",
+        "D-5",
+        "D-4",
+        "D-3",
+        "D-2",
+        "D-1"
+      ],
+      "thesis": "저변동 대형주 + ELN 커버드콜 전략으로 횡보·완만한 하락장에서 월간 현금흐름 극대화.",
+      "catalyst": "시장 변동성(VIX) 상승 시 옵션 프리미엄 증가로 분배금 매력 확대",
+      "redteam": "급등장에서는 상방이 막혀(Cap) 원금 상승이 제한되고, 급락장에서는 원금 손실을 그대로 맞음.",
+      "checks": [
+        {
+          "label": "안전마진 (52주 고점 대비 여력)",
+          "pass": true
+        },
+        {
+          "label": "20일선 추세/눌림 지지",
+          "pass": true
+        },
+        {
+          "label": "과매수 회피 (RSI < 68)",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "ticker": "JEPQ",
+      "name": "JEPQ (나스닥 월배당)",
+      "sector": "나스닥 커버드콜 ETF",
+      "market": "NASDAQ",
+      "currency": "USD",
+      "price": 56.9,
+      "change_pct": 0.48,
+      "per": 24.5,
+      "pbr": null,
+      "div_yield": 9.4,
+      "market_cap_str": "$19.4B",
+      "high_52w": 58.5,
+      "low_52w": 48.2,
+      "ma20": 56.3,
+      "ma60": 55.8,
+      "rsi14": 54.8,
+      "prices_30d": [
+        55.2,
+        55.5,
+        55.7,
+        55.4,
+        55.8,
+        56.0,
+        55.9,
+        55.7,
+        55.9,
+        56.1,
+        56.3,
+        56.5,
+        56.4,
+        56.2,
+        56.1,
+        56.3,
+        56.5,
+        56.6,
+        56.4,
+        56.3,
+        56.5,
+        56.7,
+        56.6,
+        56.5,
+        56.7,
+        56.8,
+        56.6,
+        56.7,
+        56.63,
+        56.9
+      ],
+      "dates_30d": [
+        "D-30",
+        "D-29",
+        "D-28",
+        "D-27",
+        "D-26",
+        "D-25",
+        "D-24",
+        "D-23",
+        "D-22",
+        "D-21",
+        "D-20",
+        "D-19",
+        "D-18",
+        "D-17",
+        "D-16",
+        "D-15",
+        "D-14",
+        "D-13",
+        "D-12",
+        "D-11",
+        "D-10",
+        "D-9",
+        "D-8",
+        "D-7",
+        "D-6",
+        "D-5",
+        "D-4",
+        "D-3",
+        "D-2",
+        "D-1"
+      ],
+      "thesis": "나스닥 100 성장주 기반 커버드콜 전략으로 높은 월 분배율과 일부 기술주 성장성 병행.",
+      "catalyst": "나스닥 완만한 우상향 또는 박스권 등락 구간에서 최적의 현금흐름 창출",
+      "redteam": "나스닥 급락 시 원금 방어가 취약하며, 배당락 회복 속도가 느릴 수 있어 현금 대체재로 착각 금물.",
+      "checks": [
+        {
+          "label": "안전마진 (52주 고점 대비 여력)",
+          "pass": true
+        },
+        {
+          "label": "20일선 추세/눌림 지지",
+          "pass": true
+        },
+        {
+          "label": "과매수 회피 (RSI < 68)",
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "news": [
+    {
+      "id": "news-1",
+      "category": "반도체/AI",
+      "title": "[초기 샘플] AI 데이터센터 설비투자 확대 지속…HBM·전력 인프라 수혜 점검",
+      "source": "온비아랑 자동수집 대기",
+      "published": "GitHub Actions 실행 시 최신 뉴스 자동 교체",
+      "link": "https://news.google.com/search?q=반도체+AI&hl=ko&gl=KR&ceid=KR:ko",
+      "impact": "긍정",
+      "summary": "GitHub 저장소 업로드 후 Actions를 1회 실행하면 실시간 Google News RSS 기사로 자동 교체됩니다."
+    },
+    {
+      "id": "news-2",
+      "category": "거시경제",
+      "title": "[초기 샘플] 미국채 10년물 금리 및 원/달러 환율 동향에 따른 외국인 수급 변곡점",
+      "source": "온비아랑 자동수집 대기",
+      "published": "GitHub Actions 실행 시 최신 뉴스 자동 교체",
+      "link": "https://news.google.com/search?q=미국+국채+금리+환율&hl=ko&gl=KR&ceid=KR:ko",
+      "impact": "중립",
+      "summary": "거시 5대 비중 필터는 매일 5회(평일) 및 주말 1회 자동으로 갱신됩니다."
+    },
+    {
+      "id": "news-3",
+      "category": "국내증시",
+      "title": "[초기 샘플] 코스피 20일선 지지력 테스트…반도체·부품 업종 순환매 주시",
+      "source": "온비아랑 자동수집 대기",
+      "published": "GitHub Actions 실행 시 최신 뉴스 자동 교체",
+      "link": "https://news.google.com/search?q=코스피+증시&hl=ko&gl=KR&ceid=KR:ko",
+      "impact": "중립",
+      "summary": "장전(09:00), 점심(12:30), 장마감(16:00) 자동 스냅샷으로 수급 흐름을 추적합니다."
+    },
+    {
+      "id": "news-4",
+      "category": "미국증시",
+      "title": "[초기 샘플] 월가 빅테크 실적 시즌 앞두고 밸류에이션·마진 점검 강화",
+      "source": "온비아랑 자동수집 대기",
+      "published": "GitHub Actions 실행 시 최신 뉴스 자동 교체",
+      "link": "https://news.google.com/search?q=미국증시+나스닥&hl=ko&gl=KR&ceid=KR:ko",
+      "impact": "경계",
+      "summary": "미국장 개장(23:30) 및 마감(07:30) 스케줄로 야간 변동성을 아침에 한눈에 확인합니다."
+    }
+  ],
+  "calendar": [
+    {
+      "date": "매월 첫째주 금",
+      "time": "22:30 KST",
+      "country": "US",
+      "importance": "상",
+      "event": "미국 비농업 고용지표 (NFP) & 실업률",
+      "note": "국채 10년물 금리 및 연준 금리 경로의 핵심 방향타"
+    },
+    {
+      "date": "매월 중순",
+      "time": "22:30 KST",
+      "country": "US",
+      "importance": "상",
+      "event": "미국 소비자물가지수 (CPI)",
+      "note": "인플레이션 재점화 여부 확인. 예상치 상회 시 성장주 변동성 주의"
+    },
+    {
+      "date": "연 8회 (수→목)",
+      "time": "04:00 KST",
+      "country": "US",
+      "importance": "상",
+      "event": "미 연준 FOMC 기준금리 결정 & 점도표",
+      "note": "파월 의장 기자회견 톤에 따라 달러·비트코인·증시 동시 반응"
+    },
+    {
+      "date": "매월 하순 (목)",
+      "time": "10:00 KST",
+      "country": "KR",
+      "importance": "중",
+      "event": "한국은행 금융통화위원회 (기준금리)",
+      "note": "원/달러 환율 방어 및 국내 유동성 스탠스 점검"
+    },
+    {
+      "date": "매월 1일",
+      "time": "09:00 KST",
+      "country": "KR",
+      "importance": "상",
+      "event": "한국 월간 수출입동향 (반도체 수출)",
+      "note": "삼성전자·SK하이닉스 실적 선행지표. 전년 대비 증감률 핵심 체크"
+    },
+    {
+      "date": "분기 실적시즌",
+      "time": "장마감 후",
+      "country": "US",
+      "importance": "상",
+      "event": "NVIDIA · ASML · 빅테크 실적 & CapEx 가이던스",
+      "note": "AI 투자 사이클 지속 여부를 판단하는 가장 강력한 미시 촉매"
+    }
+  ],
+  "reports": [
+    {
+      "id": "rep-1",
+      "date": "정기 업데이트",
+      "house": "온비아랑 전략 리서치",
+      "category": "거시/전략",
+      "title": "거시 5대 비중 필터 운용 매뉴얼: 잃지 않는 분할 매수의 정석",
+      "rating": "필독",
+      "key_points": [
+        "미시 펀더멘털(업종·재무·성장성·안전마진)이 통과된 종목만 매수 후보로 올린다.",
+        "거시 5대 지표(금리·환율·유가·비트코인·VIX)는 매수 거부가 아닌 '투입 비중 및 분할 속도' 조절 필터로 쓴다.",
+        "역풍 국면(Red)에서도 최소 현금 30% 하한선을 절대 깨지 않아 강제 청산과 심리적 붕괴를 원천 차단한다."
+      ],
+      "redteam": "거시 지표가 전부 초록불일 때는 이미 주가가 상당 부분 오른 뒤일 가능성이 높음. 혼조(Yellow) 구간 분할 진입이 실전 기대수익률이 가장 높음."
+    },
+    {
+      "id": "rep-2",
+      "date": "정기 업데이트",
+      "house": "반도체 섹터 딥다이브",
+      "category": "반도체/AI",
+      "title": "AI 메모리 슈퍼사이클 점검: 과거 메모리 공식과 달라진 점 vs 똑같은 점",
+      "rating": "비중확대",
+      "key_points": [
+        "HBM은 주문형(B2B) 성격이 강해 과거 범용 DRAM보다 이익 가시성이 높아진 구조적 변화가 존재.",
+        "단, 빅테크 AI CapEx 증가율이 둔화되는 순간 시장은 2분기 앞서 피크아웃을 선반영함.",
+        "매월 1일 한국 반도체 수출 증가율과 NVIDIA/ASML 분기 가이던스를 핵심 촉매 훼손 기준으로 설정."
+      ],
+      "redteam": "과거 'PER이 낮아 보여서 매수'하는 실수는 반도체 고점에서 가장 치명적인 가치함정. 매출 성장률과 마진 방향을 반드시 함께 확인."
+    },
+    {
+      "id": "rep-3",
+      "date": "정기 업데이트",
+      "house": "자산배분 리서치",
+      "category": "자산배분",
+      "title": "가치 감정사(BITI AJUT) 맞춤형 5대 바스켓 포트폴리오 설계",
+      "rating": "핵심전략",
+      "key_points": [
+        "직접 비교한 저평가 종목 35% + 현금 30% + 대표지수 ETF 15% + 가치/배당 ETF 10% + 단기채권 10%.",
+        "개별 종목 진입 전 확인 조건은 2~3개로 압축하고, 진입 상한가격과 촉매 훼손 시 일부 회수 규칙을 사전 명문화.",
+        "현금 30% + 단기채권 10%(총 40% 방어 자산)가 폭락장에서 저평가 우량주를 줍는 유일한 무기."
+      ],
+      "redteam": "현금 30% 비중은 강세장에서 상대적 박탈감(FOMO)을 유발함. 이 때문에 '현금은 놀고 있는 돈이 아니라 변동성 매수 옵션'이라는 원칙을 유지해야 함."
+    }
+  ]
+};
+
+let APP_DATA = JSON.parse(JSON.stringify(FALLBACK_DATA));
+let CURRENT_TAB = 'today';
+let SELECTED_COMPANY_IDX = 0;
+let NEWS_FILTER = '전체';
+let REPORT_FILTER = '전체';
+let SWING_BUDGET = 10000000;
+let CHARTS = {};
+
+const DEFAULT_USER_STATE = {
+  journals: [
+    { id: 'j1', date: '2026-12-27', ticker: '삼성전자', action: '관찰', price: '56,200원', thesis: 'PBR 1.0배 수준 안전마진 + 20일선 U자형 바닥 다지기', invalidation: 'HBM 퀄 추가 지연 또는 50,700원 종가 이탈', memo: '거시 혼조 국면이므로 1차 30% 분할 원칙 준수' }
+  ],
+  assets: [
+    { id: 'a1', category: '직접 저평가 종목', name: '삼성전자 · SK하이닉스 등', amount: 35000000, memo: '핵심 가치·반도체 바스켓' },
+    { id: 'a2', category: '현금', name: 'CMA / 원화·달러 예수금', amount: 30000000, memo: '최소 하한선 30% 엄수' },
+    { id: 'a3', category: '대표지수 ETF', name: 'S&P500 / 나스닥100', amount: 15000000, memo: '장기 코어 자산' },
+    { id: 'a4', category: '가치·배당 ETF', name: 'SCHD / JEPI / JEPQ', amount: 10000000, memo: '현금흐름 인컴' },
+    { id: 'a5', category: '단기채권', name: '미국 단기국채 / KRX 금', amount: 10000000, memo: '변동성 방어 버퍼' }
+  ],
+  scraps: [],
+  notes: {},
+  customCalendar: [],
+  targetAlloc: { '직접 저평가 종목': 35, '현금': 30, '대표지수 ETF': 15, '가치·배당 ETF': 10, '단기채권': 10 }
+};
+
+let USER_STATE = loadLocalState();
+let SYNC_CFG = loadSyncConfig();
+
+function loadLocalState() {
+  try {
+    const raw = localStorage.getItem('onbiarang_user_state_v3');
+    if (raw) return { ...DEFAULT_USER_STATE, ...JSON.parse(raw) };
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_USER_STATE));
+}
+
+function saveLocalState(triggerPush = true) {
+  localStorage.setItem('onbiarang_user_state_v3', JSON.stringify(USER_STATE));
+  if (triggerPush && SYNC_CFG.url && SYNC_CFG.token && SYNC_CFG.autoSync) {
+    pushToSheet(false);
+  }
+}
+
+function loadSyncConfig() {
+  try {
+    const raw = localStorage.getItem('onbiarang_sync_cfg_v3');
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { url: '', token: '', autoSync: true, lastSync: '' };
+}
+
+function saveSyncConfig() {
+  localStorage.setItem('onbiarang_sync_cfg_v3', JSON.stringify(SYNC_CFG));
+  updateSyncBadge();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
+}
+
+/* ================= LIVE DATA LOADER (daily.json) ================= */
+async function refreshLiveData(manual = false) {
+  const spin = document.getElementById('refreshSpin');
+  if (spin) spin.classList.add('animate-spin');
+  try {
+    const res = await fetch(`./data/daily.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (res.ok) {
+      const json = await res.json();
+      if (json && json.macro && json.companies) {
+        APP_DATA = json;
+        if (manual) showToast(`최신 데이터 갱신 완료 (${json.meta.updated_at})`);
+      }
+    }
+  } catch (e) {
+    if (manual) showToast('로컬/시드 데이터로 표시 중입니다 (GitHub Pages 업로드 후 자동 갱신)');
+  } finally {
+    if (spin) spin.classList.remove('animate-spin');
+    updateHeaderMeta();
+    renderCurrentTab();
+  }
+}
+
+function updateHeaderMeta() {
+  const el = document.getElementById('headerMeta');
+  if (el && APP_DATA.meta) {
+    el.textContent = `LIVE · ${APP_DATA.meta.updated_at} · ${APP_DATA.meta.slot_label}`;
+  }
+}
+
+/* ================= GOOGLE SHEETS SYNC (OPTION B) ================= */
+function updateSyncBadge(statusText = null) {
+  const txt = document.getElementById('syncStatusText');
+  if (!txt) return;
+  if (statusText) {
+    txt.textContent = statusText;
+    return;
+  }
+  if (SYNC_CFG.url && SYNC_CFG.token) {
+    txt.textContent = SYNC_CFG.lastSync ? `동기화 ${SYNC_CFG.lastSync.slice(11,16)}` : '시트 연결됨';
+  } else {
+    txt.textContent = '시트 연동';
+  }
+}
+
+function openSyncModal() {
+  document.getElementById('inputSyncUrl').value = SYNC_CFG.url || '';
+  document.getElementById('inputSyncToken').value = SYNC_CFG.token || '';
+  document.getElementById('inputAutoSync').checked = SYNC_CFG.autoSync !== false;
+  document.getElementById('syncFeedback').classList.add('hidden');
+  document.getElementById('syncModal').classList.remove('hidden');
+}
+
+function closeSyncModal() {
+  document.getElementById('syncModal').classList.add('hidden');
+}
+
+function showSyncFeedback(ok, msg) {
+  const fb = document.getElementById('syncFeedback');
+  fb.className = `text-xs p-2.5 rounded-lg ${ok ? 'badge-green' : 'badge-red'}`;
+  fb.textContent = msg;
+  fb.classList.remove('hidden');
+}
+
+async function saveSyncConfigAndTest() {
+  SYNC_CFG.url = document.getElementById('inputSyncUrl').value.trim();
+  SYNC_CFG.token = document.getElementById('inputSyncToken').value.trim();
+  SYNC_CFG.autoSync = document.getElementById('inputAutoSync').checked;
+  saveSyncConfig();
+  if (!SYNC_CFG.url || !SYNC_CFG.token) {
+    showSyncFeedback(false, '웹 앱 URL과 비밀 토큰을 모두 입력해 주세요.');
+    return;
+  }
+  showSyncFeedback(true, '구글 시트 연결 테스트 중...');
+  try {
+    const url = `${SYNC_CFG.url}?token=${encodeURIComponent(SYNC_CFG.token)}&action=ping`;
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data.ok) {
+      showSyncFeedback(true, `✅ ${data.message}`);
+      updateSyncBadge('연결 성공');
+    } else {
+      showSyncFeedback(false, `❌ ${data.error || '연결 실패'}`);
+    }
+  } catch (e) {
+    showSyncFeedback(false, `❌ 요청 오류: URL과 Apps Script 배포 설정(액세스 권한: 모든 사용자)을 확인하세요.`);
+  }
+}
+
+async function pullFromSheet(showAlert = false) {
+  if (!SYNC_CFG.url || !SYNC_CFG.token) {
+    if (showAlert) showSyncFeedback(false, '먼저 URL과 비밀 토큰을 저장해 주세요.');
+    return;
+  }
+  updateSyncBadge('불러오는 중...');
+  try {
+    const url = `${SYNC_CFG.url}?token=${encodeURIComponent(SYNC_CFG.token)}&action=load`;
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data.ok && data.state) {
+      const s = data.state;
+      if (Object.keys(s).length > 0) {
+        USER_STATE = {
+          journals: Array.isArray(s.journals) ? s.journals : USER_STATE.journals,
+          assets: Array.isArray(s.assets) ? s.assets : USER_STATE.assets,
+          scraps: Array.isArray(s.scraps) ? s.scraps : USER_STATE.scraps,
+          notes: (s.notes && typeof s.notes === 'object') ? s.notes : USER_STATE.notes,
+          customCalendar: Array.isArray(s.customCalendar) ? s.customCalendar : USER_STATE.customCalendar,
+          targetAlloc: (s.targetAlloc && typeof s.targetAlloc === 'object') ? s.targetAlloc : USER_STATE.targetAlloc
+        };
+        saveLocalState(false);
+        renderCurrentTab();
+      }
+      SYNC_CFG.lastSync = data.updatedAt || new Date().toISOString();
+      saveSyncConfig();
+      if (showAlert) showSyncFeedback(true, `✅ 시트에서 최신 내 데이터를 불러왔습니다 (${data.updatedAt || '완료'}).`);
+      else showToast('☁️ 구글 시트에서 내 데이터 동기화 완료');
+    } else if (showAlert) {
+      showSyncFeedback(false, `❌ ${data.error || '불러오기 실패'}`);
+    }
+  } catch (e) {
+    updateSyncBadge('연결 오류');
+    if (showAlert) showSyncFeedback(false, '❌ 불러오기 오류: 네트워크 또는 Apps Script 설정을 확인하세요.');
+  }
+}
+
+async function pushToSheet(showAlert = false) {
+  if (!SYNC_CFG.url || !SYNC_CFG.token) {
+    if (showAlert) showSyncFeedback(false, '먼저 URL과 비밀 토큰을 저장해 주세요.');
+    return;
+  }
+  updateSyncBadge('저장 중...');
+  try {
+    // CORS Preflight 회피를 위해 text/plain 사용
+    const res = await fetch(SYNC_CFG.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ token: SYNC_CFG.token, state: USER_STATE })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      SYNC_CFG.lastSync = data.updatedAt || new Date().toISOString();
+      saveSyncConfig();
+      if (showAlert) showSyncFeedback(true, `✅ ${data.message} (${data.updatedAt})`);
+      else showToast('☁️ 구글 시트 자동 저장 완료');
+    } else if (showAlert) {
+      showSyncFeedback(false, `❌ ${data.error || '저장 실패'}`);
+    }
+  } catch (e) {
+    updateSyncBadge('저장 오류');
+    if (showAlert) showSyncFeedback(false, '❌ 저장 오류: URL 및 배포 권한을 확인하세요.');
+  }
+}
+
+function exportLocalJson() {
+  const blob = new Blob([JSON.stringify(USER_STATE, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `onbiarang_backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  showToast('JSON 백업 파일을 다운로드했습니다.');
+}
+
+function importLocalJson(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      USER_STATE = { ...DEFAULT_USER_STATE, ...parsed };
+      saveLocalState(true);
+      renderCurrentTab();
+      showSyncFeedback(true, '✅ JSON 백업 파일에서 데이터를 복원했습니다.');
+    } catch (e) {
+      showSyncFeedback(false, '❌ 올바른 JSON 파일이 아닙니다.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ================= NAVIGATION & HELPERS ================= */
+function switchTab(tab) {
+  CURRENT_TAB = tab;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+  document.querySelectorAll('.mobile-tab').forEach(el => {
+    const active = el.dataset.tab === tab;
+    el.classList.toggle('active', active);
+    el.classList.toggle('text-slate-400', !active);
+  });
+  renderCurrentTab();
+  document.getElementById('mainContent').scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.getElementById('btnMobileMenu').addEventListener('click', () => {
+  document.getElementById('mobileDrawer').classList.remove('hidden');
+});
+function closeMobileDrawer() { document.getElementById('mobileDrawer').classList.add('hidden'); }
+
+function toggleTheme() {
+  const isDark = document.documentElement.classList.toggle('dark');
+  document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+  localStorage.setItem('onbiarang_theme', isDark ? 'dark' : 'light');
+  renderCurrentTab();
+}
+
+function fmtPrice(val, currency) {
+  if (val === null || val === undefined || isNaN(val)) return '-';
+  return currency === 'KRW' ? `${Number(val).toLocaleString('ko-KR')}원` : `$${Number(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+function fmtChg(pct) {
+  const n = Number(pct || 0);
+  const cls = n > 0 ? 'text-emerald-500 dark:text-emerald-400' : (n < 0 ? 'text-rose-500 dark:text-rose-400' : 'text-slate-400');
+  return `<span class="font-bold ${cls}">${n > 0 ? '+' : ''}${n.toFixed(2)}%</span>`;
+}
+function statusBadgeClass(st) {
+  return st === 'green' ? 'badge-green' : (st === 'red' ? 'badge-red' : 'badge-yellow');
+}
+function destroyCharts() {
+  Object.values(CHARTS).forEach(c => { try { c.destroy(); } catch(e){} });
+  CHARTS = {};
+}
+
+function openDetailModal(badge, badgeCls, title, meta, body, extraHtml = '') {
+  const b = document.getElementById('modalBadge');
+  b.textContent = badge;
+  b.className = `text-xs font-bold px-2.5 py-0.5 rounded-full ${badgeCls}`;
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalMeta').textContent = meta;
+  document.getElementById('modalBody').textContent = body;
+  document.getElementById('modalExtra').innerHTML = extraHtml;
+  document.getElementById('detailModal').classList.remove('hidden');
+}
+function closeDetailModal() { document.getElementById('detailModal').classList.add('hidden'); }
+
+/* ================= GLOBAL SEARCH ================= */
+document.getElementById('globalSearch').addEventListener('input', (e) => {
+  const q = e.target.value.trim().toLowerCase();
+  const dd = document.getElementById('searchDropdown');
+  if (!q) { dd.classList.add('hidden'); return; }
+  const items = [];
+  (APP_DATA.companies || []).forEach((c, idx) => {
+    if (c.name.toLowerCase().includes(q) || c.ticker.toLowerCase().includes(q) || c.sector.toLowerCase().includes(q)) {
+      items.push(`<button class="w-full text-left px-3 py-2 rounded-lg hover:bg-sky-500/15 text-xs flex justify-between" onclick="SELECTED_COMPANY_IDX=${idx};switchTab('companies');document.getElementById('searchDropdown').classList.add('hidden');document.getElementById('globalSearch').value='';"><span>🏢 <b>${c.name}</b> (${c.ticker})</span><span>${fmtPrice(c.price, c.currency)}</span></button>`);
+    }
+  });
+  (APP_DATA.news || []).forEach(n => {
+    if (n.title.toLowerCase().includes(q)) {
+      items.push(`<a href="${n.link}" target="_blank" class="block px-3 py-2 rounded-lg hover:bg-sky-500/15 text-xs truncate">📰 [${n.category}] ${n.title}</a>`);
+    }
+  });
+  (APP_DATA.reports || []).forEach(r => {
+    if (r.title.toLowerCase().includes(q)) {
+      items.push(`<button class="w-full text-left px-3 py-2 rounded-lg hover:bg-sky-500/15 text-xs truncate" onclick="switchTab('reports');document.getElementById('searchDropdown').classList.add('hidden');">📚 ${r.title}</button>`);
+    }
+  });
+  dd.innerHTML = items.length ? items.slice(0, 8).join('') : '<div class="text-xs text-slate-400 p-3">검색 결과가 없습니다.</div>';
+  dd.classList.remove('hidden');
+});
+
+/* ================= TAB RENDERERS ================= */
+function renderCurrentTab() {
+  destroyCharts();
+  const main = document.getElementById('mainContent');
+  if (CURRENT_TAB === 'today') renderToday(main);
+  else if (CURRENT_TAB === 'swing') renderSwing(main);
+  else if (CURRENT_TAB === 'calendar') renderCalendar(main);
+  else if (CURRENT_TAB === 'reports') renderReports(main);
+  else if (CURRENT_TAB === 'market') renderMarket(main);
+  else if (CURRENT_TAB === 'companies') renderCompanies(main);
+  else if (CURRENT_TAB === 'recommend') renderRecommend(main);
+  else if (CURRENT_TAB === 'journal') renderJournal(main);
+  else if (CURRENT_TAB === 'assets') renderAssets(main);
+}
+
+/* 1. TODAY */
+function renderToday(el) {
+  const m = APP_DATA.macro;
+  const regimeEmoji = m.regime === 'green' ? '🟢' : (m.regime === 'red' ? '🔴' : '🟡');
+  const cats = ['전체', '거시경제', '반도체/AI', '국내증시', '미국증시'];
+  const filteredNews = (APP_DATA.news || []).filter(n => NEWS_FILTER === '전체' || n.category === NEWS_FILTER);
+
+  el.innerHTML = `
+    <!-- Macro Weight Filter Hero Banner -->
+    <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${statusBadgeClass(m.regime)}">${regimeEmoji} 거시 비중 필터</span>
+            <span class="text-xs text-slate-400">거시는 거부가 아닌 '투입 비중·분할 속도' 조절기</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold mt-1.5">${m.regime_title}</h1>
+        </div>
+        <div class="grid grid-cols-3 gap-2 shrink-0">
+          <div class="rounded-xl bg-slate-100 dark:bg-navy-950/80 px-3 py-2 text-center border border-slate-200 dark:border-slate-800">
+            <div class="text-[10px] text-slate-400">1차 진입 비중</div>
+            <div class="text-lg font-extrabold text-sky-500">${m.entry_ratio}%</div>
+          </div>
+          <div class="rounded-xl bg-slate-100 dark:bg-navy-950/80 px-3 py-2 text-center border border-slate-200 dark:border-slate-800">
+            <div class="text-[10px] text-slate-400">권장 분할</div>
+            <div class="text-lg font-extrabold text-emerald-500">${m.split_count}회</div>
+          </div>
+          <div class="rounded-xl bg-slate-100 dark:bg-navy-950/80 px-3 py-2 text-center border border-slate-200 dark:border-slate-800">
+            <div class="text-[10px] text-slate-400">현금 하한선</div>
+            <div class="text-lg font-extrabold text-amber-500">${m.cash_floor}%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 Macro Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+        ${(m.indicators || []).map(ind => `
+          <div class="rounded-xl p-3 bg-slate-50 dark:bg-navy-950/70 border border-slate-200 dark:border-slate-800 space-y-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">${ind.name}</span>
+              <span class="w-2 h-2 rounded-full ${ind.status==='green'?'bg-emerald-400':(ind.status==='red'?'bg-rose-500':'bg-amber-400')}"></span>
+            </div>
+            <div class="text-base font-extrabold">${ind.display}</div>
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="${ind.change_pct >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-semibold">${ind.change_text}</span>
+              <span class="text-slate-400 truncate">${ind.signal_label}</span>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <!-- Analyst + Red Team Box -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+        <div class="rounded-xl p-3.5 bg-sky-500/10 border border-sky-500/25 text-xs leading-relaxed">
+          <div class="font-bold text-sky-500 dark:text-sky-300 mb-1">🎓 애널리스트 해석 (초보자 가이드)</div>
+          <p class="text-slate-700 dark:text-slate-200">${m.analyst_comment}</p>
+        </div>
+        <div class="rounded-xl p-3.5 bg-rose-500/10 border border-rose-500/25 text-xs leading-relaxed">
+          <div class="font-bold text-rose-500 dark:text-rose-300 mb-1">🛡️ 냉정한 레드팀 경고</div>
+          <p class="text-slate-700 dark:text-slate-200">${m.redteam_warning}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Major Indices Strip -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+      ${(APP_DATA.indices || []).map(idx => `
+        <div class="glass-card rounded-xl p-3">
+          <div class="text-[11px] text-slate-400 font-semibold">${idx.name}</div>
+          <div class="text-base font-extrabold mt-0.5">${Number(idx.value).toLocaleString()}</div>
+          <div class="text-xs mt-0.5">${fmtChg(idx.change_pct)}</div>
+        </div>
+      `).join('')}
+    </section>
+
+    <!-- Two Column: Top 3 Swing Preview + Real-Time News Feed -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- News Feed -->
+      <section class="lg:col-span-7 glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-extrabold">📰 실시간 핵심 뉴스 피드</h2>
+          <div class="flex flex-wrap gap-1">
+            ${cats.map(c => `<button onclick="NEWS_FILTER='${c}';renderCurrentTab()" class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${NEWS_FILTER===c ? 'bg-sky-500 text-white' : 'bg-slate-100 dark:bg-navy-800 text-slate-500 dark:text-slate-300'}">${c}</button>`).join('')}
+          </div>
+        </div>
+        <div class="divide-y divide-slate-200 dark:divide-slate-800/80">
+          ${filteredNews.map(n => {
+            const impCls = n.impact==='긍정' ? 'badge-green' : (n.impact==='경계' ? 'badge-red' : 'badge-yellow');
+            return `
+            <div class="py-3 flex items-start justify-between gap-3 hover:bg-slate-50 dark:hover:bg-navy-850/50 rounded-lg px-2 cursor-pointer transition" onclick='openNewsDetail(${JSON.stringify(n).replace(/'/g,"&#39;")})'>
+              <div class="space-y-1 min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 dark:bg-navy-800">${n.category}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded ${impCls}">${n.impact}</span>
+                  <span class="text-[10px] text-slate-400">${n.source} · ${n.published}</span>
+                </div>
+                <div class="text-sm font-semibold leading-snug">${n.title}</div>
+              </div>
+              <span class="text-sky-400 text-xs shrink-0 mt-1">상세 →</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </section>
+
+      <!-- Today's Swing TOP 3 Quick Card -->
+      <section class="lg:col-span-5 glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold">🎯 오늘의 Swing TOP 3</h2>
+          <button onclick="switchTab('swing')" class="text-xs text-sky-400 font-semibold hover:underline">시뮬레이터 열기 →</button>
+        </div>
+        <div class="space-y-3">
+          ${(APP_DATA.swing.top3 || []).map(s => `
+            <div class="rounded-xl p-3.5 bg-slate-50 dark:bg-navy-950/70 border border-slate-200 dark:border-slate-800 space-y-2">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-xs font-extrabold text-sky-400 mr-1">#${s.rank}</span>
+                  <span class="font-extrabold text-sm">${s.name}</span>
+                  <span class="text-[11px] text-slate-400 ml-1">${s.ticker}</span>
+                </div>
+                <div class="text-right">
+                  <span class="font-bold text-sm mr-1.5">${fmtPrice(s.price, s.currency)}</span>
+                  <span class="text-xs">${fmtChg(s.change_pct)}</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 text-[11px]">
+                <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-400 font-bold">총점 ${s.score_total}/100</span>
+                <span class="text-slate-400">재료 ${s.score_catalyst} · 차트 ${s.score_chart} · 손익비 ${s.rr_ratio}x</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 text-[11px] pt-1">
+                <div class="rounded-lg bg-emerald-500/10 px-2 py-1"><span class="text-emerald-400 font-bold">🟢1차</span> ${fmtPrice(s.entry1, s.currency)}</div>
+                <div class="rounded-lg bg-sky-500/10 px-2 py-1"><span class="text-sky-400 font-bold">🔵2차</span> ${fmtPrice(s.entry2, s.currency)}</div>
+                <div class="rounded-lg bg-rose-500/10 px-2 py-1"><span class="text-rose-400 font-bold">🔴손절</span> ${fmtPrice(s.stop, s.currency)}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+function openNewsDetail(n) {
+  const impCls = n.impact==='긍정' ? 'badge-green' : (n.impact==='경계' ? 'badge-red' : 'badge-yellow');
+  openDetailModal(
+    `${n.category} · ${n.impact}`,
+    impCls,
+    n.title,
+    `${n.source} · ${n.published}`,
+    n.summary,
+    `<div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+       <button onclick='quickScrapFromNews(${JSON.stringify(n).replace(/'/g,"&#39;")})' class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-navy-800 hover:bg-slate-300">📌 내 리포트에 스크랩</button>
+       <a href="${n.link}" target="_blank" rel="noopener" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white hover:bg-sky-500">원문 기사 보기 ↗</a>
+     </div>`
+  );
+}
+
+function quickScrapFromNews(n) {
+  USER_STATE.scraps.unshift({
+    id: 'sc-' + Date.now(),
+    date: new Date().toISOString().slice(0,10),
+    category: n.category,
+    title: n.title,
+    link: n.link,
+    memo: `[자동 스크랩] ${n.source} - ${n.impact}`
+  });
+  saveLocalState(true);
+  closeDetailModal();
+  showToast('📌 리포트 탭의 내 스크랩에 저장되었습니다!');
+}
+
+/* 2. SWING BOARD */
+function renderSwing(el) {
+  const sw = APP_DATA.swing;
+  const m = APP_DATA.macro;
+  const firstTranche = Math.round(SWING_BUDGET * (m.entry_ratio / 100));
+  const perSplit = Math.round((SWING_BUDGET - firstTranche) / Math.max(m.split_count - 1, 1));
+  const maxRisk = Math.round(SWING_BUDGET * 0.085);
+
+  el.innerHTML = `
+    <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 class="text-xl font-extrabold">🎯 Swing Board (직장인 1~2주 단기 스윙)</h1>
+          <p class="text-xs text-slate-400 mt-0.5">단타가 아닌 20일선 U자형 눌림목 + 재료/차트 50:50 정량 검증 워치리스트</p>
+        </div>
+        <span class="text-xs font-bold px-3 py-1 rounded-full ${statusBadgeClass(m.regime)}">현재 비중 필터: 1차 ${m.entry_ratio}% · ${m.split_count}분할</span>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        ${(sw.criteria || []).map(c => `<span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-navy-950 border border-slate-200 dark:border-slate-800">${c}</span>`).join('')}
+      </div>
+    </section>
+
+    <!-- Simulator Linked with Macro Filter -->
+    <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <h2 class="text-base font-extrabold">🧮 거시 비중 필터 자동 연동 투입 시뮬레이터</h2>
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-400">종목당 목표 투자금(원):</span>
+          <input id="swingBudgetInput" type="number" step="1000000" value="${SWING_BUDGET}" onchange="SWING_BUDGET=Number(this.value)||10000000;renderCurrentTab()" class="w-36 text-xs font-bold rounded-lg px-3 py-1.5 bg-slate-100 dark:bg-navy-950 border border-slate-300 dark:border-slate-700 text-right" />
+        </div>
+      </div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="rounded-xl p-3 bg-emerald-500/10 border border-emerald-500/25">
+          <div class="text-[11px] text-emerald-400 font-bold">🟢 1차 진입 권장금 (${m.entry_ratio}%)</div>
+          <div class="text-lg font-extrabold mt-1">${firstTranche.toLocaleString()}원</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">거시 ${m.regime.toUpperCase()} 국면 자동 반영</div>
+        </div>
+        <div class="rounded-xl p-3 bg-sky-500/10 border border-sky-500/25">
+          <div class="text-[11px] text-sky-400 font-bold">🔵 잔여 ${Math.max(m.split_count-1,1)}회 분할금 (회당)</div>
+          <div class="text-lg font-extrabold mt-1">${perSplit.toLocaleString()}원</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">2차 눌림 타점 도달 시 분할 투입</div>
+        </div>
+        <div class="rounded-xl p-3 bg-rose-500/10 border border-rose-500/25">
+          <div class="text-[11px] text-rose-400 font-bold">🔴 손절 시 예상 최대 손실</div>
+          <div class="text-lg font-extrabold mt-1">-${maxRisk.toLocaleString()}원</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">원금 대비 약 -8.5% 방어선</div>
+        </div>
+        <div class="rounded-xl p-3 bg-amber-500/10 border border-amber-500/25">
+          <div class="text-[11px] text-amber-400 font-bold">🛡️ 전체 포트폴리오 현금 하한</div>
+          <div class="text-lg font-extrabold mt-1">${m.cash_floor}% 필수 유지</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">하한선 도달 시 신규 진입 중단</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOP 3 Detailed Cards -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      ${(sw.top3 || []).map(s => `
+        <div class="glass-card rounded-2xl p-4 space-y-3 flex flex-col">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="text-xs font-extrabold text-sky-400">RANK #${s.rank}</span>
+              <h3 class="text-lg font-extrabold">${s.name} <span class="text-xs font-normal text-slate-400">${s.ticker}</span></h3>
+            </div>
+            <div class="text-right">
+              <div class="text-base font-extrabold">${fmtPrice(s.price, s.currency)}</div>
+              <div class="text-xs">${fmtChg(s.change_pct)}</div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-bold"><span>종합 스코어</span><span class="text-sky-400">${s.score_total} / 100</span></div>
+            <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-navy-950 overflow-hidden flex">
+              <div class="bg-sky-500 h-full" style="width:${s.score_catalyst}%"></div>
+              <div class="bg-emerald-500 h-full" style="width:${s.score_chart}%"></div>
+            </div>
+            <div class="flex justify-between text-[10px] text-slate-400">
+              <span>재료(50): ${s.score_catalyst}점</span>
+              <span>차트(50): ${s.score_chart}점</span>
+              <span>손익비: ${s.rr_ratio}x</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="rounded-lg p-2 bg-emerald-500/10 border border-emerald-500/20"><div class="text-[10px] text-emerald-400">🟢 1차 진입</div><div class="font-bold">${fmtPrice(s.entry1, s.currency)}</div></div>
+            <div class="rounded-lg p-2 bg-sky-500/10 border border-sky-500/20"><div class="text-[10px] text-sky-400">🔵 2차 눌림</div><div class="font-bold">${fmtPrice(s.entry2, s.currency)}</div></div>
+            <div class="rounded-lg p-2 bg-rose-500/10 border border-rose-500/20"><div class="text-[10px] text-rose-400">🔴 손절선</div><div class="font-bold">${fmtPrice(s.stop, s.currency)}</div></div>
+            <div class="rounded-lg p-2 bg-amber-500/10 border border-amber-500/20"><div class="text-[10px] text-amber-400">🎯 1차 목표</div><div class="font-bold">${fmtPrice(s.target, s.currency)}</div></div>
+          </div>
+
+          <div class="text-xs space-y-1.5 pt-1 border-t border-slate-200 dark:border-slate-800 flex-1">
+            <div><b class="text-sky-400">재료:</b> ${s.catalyst}</div>
+            <div><b class="text-emerald-400">차트:</b> ${s.chart_note}</div>
+            <div class="p-2 rounded-lg bg-rose-500/10 text-[11px]"><b class="text-rose-400">레드팀:</b> ${s.redteam}</div>
+          </div>
+        </div>
+      `).join('')}
+    </section>
+
+    <!-- Full Watchlist Table -->
+    <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+      <h2 class="text-base font-extrabold">📋 전체 스윙 후보군 채점표</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left">
+          <thead class="text-[11px] text-slate-400 border-b border-slate-200 dark:border-slate-800">
+            <tr><th class="py-2 px-2">순위</th><th class="py-2 px-2">종목</th><th class="py-2 px-2 text-right">현재가</th><th class="py-2 px-2 text-right">등락</th><th class="py-2 px-2 text-center">총점(재료/차트)</th><th class="py-2 px-2 text-right">RSI14</th><th class="py-2 px-2 text-right">🟢1차</th><th class="py-2 px-2 text-right">🔴손절</th></tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 dark:divide-slate-800/70">
+            ${(sw.watchlist || []).map(w => `
+              <tr class="hover:bg-slate-50 dark:hover:bg-navy-850/50">
+                <td class="py-2.5 px-2 font-bold text-sky-400">#${w.rank}</td>
+                <td class="py-2.5 px-2 font-bold">${w.name} <span class="text-slate-400 font-normal">${w.ticker}</span></td>
+                <td class="py-2.5 px-2 text-right font-semibold">${fmtPrice(w.price, w.currency)}</td>
+                <td class="py-2.5 px-2 text-right">${fmtChg(w.change_pct)}</td>
+                <td class="py-2.5 px-2 text-center font-bold">${w.score_total} <span class="text-slate-400 font-normal">(${w.score_catalyst}/${w.score_chart})</span></td>
+                <td class="py-2.5 px-2 text-right">${w.rsi14}</td>
+                <td class="py-2.5 px-2 text-right text-emerald-400 font-semibold">${fmtPrice(w.entry1, w.currency)}</td>
+                <td class="py-2.5 px-2 text-right text-rose-400 font-semibold">${fmtPrice(w.stop, w.currency)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  `;
+}
+
+/* 3. CALENDAR */
+function renderCalendar(el) {
+  el.innerHTML = `
+    <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+      <div>
+        <h1 class="text-xl font-extrabold">📅 거시경제 & 내 투자 캘린더</h1>
+        <p class="text-xs text-slate-400 mt-0.5">시장 변동성을 만드는 주요 경제지표 발표일과 나만의 체크 일정을 함께 관리합니다.</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left">
+          <thead class="text-[11px] text-slate-400 border-b border-slate-200 dark:border-slate-800">
+            <tr><th class="py-2 px-2">일정</th><th class="py-2 px-2">시간</th><th class="py-2 px-2">국가</th><th class="py-2 px-2">중요도</th><th class="py-2 px-2">이벤트</th><th class="py-2 px-2">애널리스트 체크포인트</th></tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 dark:divide-slate-800/70">
+            ${(APP_DATA.calendar || []).map(c => `
+              <tr>
+                <td class="py-2.5 px-2 font-bold whitespace-nowrap">${c.date}</td>
+                <td class="py-2.5 px-2 text-slate-400 whitespace-nowrap">${c.time}</td>
+                <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded bg-slate-200 dark:bg-navy-800 font-bold">${c.country}</span></td>
+                <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded ${c.importance==='상'?'badge-red':'badge-yellow'} font-bold">${c.importance}</span></td>
+                <td class="py-2.5 px-2 font-bold">${c.event}</td>
+                <td class="py-2.5 px-2 text-slate-500 dark:text-slate-300">${c.note}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+      <h2 class="text-base font-extrabold">✍️ 내 개인 투자·실적 체크 일정 (구글 시트 동기화)</h2>
+      <form onsubmit="addCustomCal(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+        <input id="calDate" type="date" required class="text-xs rounded-lg px-3 py-2 bg-slate-100 dark:bg-navy-950 border border-slate-300 dark:border-slate-700" />
+        <input id="calTitle" type="text" required placeholder="예: 삼성전자 실적발표 / 배당락일" class="sm:col-span-2 text-xs rounded-lg px-3 py-2 bg-slate-100 dark:bg-navy-950 border border-slate-300 dark:border-slate-700" />
+        <button type="submit" class="py-2 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white">+ 일정 추가</button>
+      </form>
+      <div class="space-y-2">
+        ${USER_STATE.customCalendar.length === 0 ? '<div class="text-xs text-slate-400 py-3">등록된 개인 일정이 없습니다. 위에서 추가하면 PC와 모바일에 자동 동기화됩니다.</div>' :
+          USER_STATE.customCalendar.map(c => `
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-navy-950/70 border border-slate-200 dark:border-slate-800 text-xs">
+              <div><span class="font-bold text-sky-400 mr-2">${c.date}</span><span class="font-semibold">${c.title}</span></div>
+              <button onclick="deleteCustomCal('${c.id}')" class="text-rose-400 hover:underline">삭제</button>
+            </div>
+          `).join('')}
+      </div>
+    </section>
+  `;
+}
+
+function addCustomCal(e) {
+  e.preventDefault();
+  USER_STATE.customCalendar.push({ id: 'cc-' + Date.now(), date: document.getElementById('calDate').value, title: document.getElementById('calTitle').value.trim() });
+  USER_STATE.customCalendar.sort((a,b) => a.date.localeCompare(b.date));
+  saveLocalState(true);
+  renderCurrentTab();
+  showToast('📅 개인 일정이 저장되었습니다.');
+}
+function deleteCustomCal(id) {
+  USER_STATE.customCalendar = USER_STATE.customCalendar.filter(x => x.id !== id);
+  saveLocalState(true);
+  renderCurrentTab();
+}
+
+/* 4. REPORTS */
+function renderReports(el) {
+  el.innerHTML = `
+    <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+      <div>
+        <h1 class="text-xl font-extrabold">📚 애널리스트 리포트 & 내 리서치 창고</h1>
+        <p class="text-xs text-slate-400 mt-0.5">핵심 전략 매뉴얼과 내가 직접 모은 증권사 리포트·기사 스크랩을 한곳에 보관합니다.</p>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        ${(APP_DATA.reports || []).map(r => `
+          <div class="rounded-xl p-4 bg-slate-50 dark:bg-navy-950/70 border border-slate-200 dark:border-slate-800 space-y-2.5 flex flex-col">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-400 font-bold">${r.category}</span>
+              <span class="px-2 py-0.5 rounded badge-green font-bold">${r.rating}</span>
+            </div>
+            <h3 class="text-sm font-extrabold leading-snug">${r.title}</h3>
+            <div class="text-[11px] text-slate-400">${r.house} · ${r.date}</div>
+            <ul class="text-xs space-y-1.5 list-disc pl-4 text-slate-700 dark:text-slate-300 flex-1">
+              ${(r.key_points || []).map(p => `<li>${p}</li>`).join('')}
+            </ul>
+            <div class="p-2.5 rounded-lg bg-rose-500/10 text-[11px]"><b class="text-rose-400">레드팀 반론:</b> ${r.redteam}</div>
+          </div>
+        `).join('')}
+      </div>
+    </section>
+
+    <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+      <h2 class="text-base font-extrabold">📌 내 자료 / 뉴스 / 리포트 스크랩 (구글 시트 동기화)</h2>
+      <form onsubmit="addScrap(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+        <select id="scCat" class="sm:col-span-2 text-xs rounded-lg px-2.5 py-2 bg-slate-100 dark:bg-navy-950 border border-slate-300 dark:border-slate-700">
+          <option>반도체/AI</option><option>거시경제</option><option>개별기업</option><option>배당/ETF</option><option>기타</option>
+        </select>
+        <input id="scTitle" type="text" required placeholder="리포트/기사 제목" class="sm:col-span-4 text-xs rounded-lg px-3 py-2 bg-slate-100 dark:bg-navy-950 border border-slate-300 dark:border-slate-700" />
+        <input id="scLink" type="url" placeholder="원문 URL (선택)" class="sm:col-span-3 text-xs rounded-lg px-3 py-2 bg-slate-100 dark:bg-navy-950 border border-slate-300 dark:border-slate-700" />
+        <input id="scMemo" type="text" placeholder="핵심 요약 메모" class="sm:col-span-2 text-xs rounded-lg px-3 py-2 bg-slate-100 dark:bg-navy-950 border border-slate-300 dark:border-slate-700" />
+        <button type="submit" class="sm:col-span-1 py-2 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white">추가</button>
+      </form>
+      <div class="space-y-2">
+        ${USER_STATE.scraps.length === 0 ? '<div class="text-xs text-slate-400 py-3">아직 저장한 스크랩이 없습니다. 오늘 탭 뉴스에서 "📌 내 리포트에 스크랩"을 누르거나 위에서 직접 추가하세요.</div>' :
+          USER_STATE.scraps.map(s => `
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-950/70 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+              <div class="space-y-0.5">
+                <div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-400 font-bold text-[10px]">${s.category}</span><span class="text-slate-400 text-[10px]">${s.date}</span></div>
+                <div class="font-bold">${s.link ? `<a href="${s.link}" target="_blank" class="hover:underline text-sky-400">${s.title} ↗</a>` : s.title}</div>
+                ${s.memo ? `<div class="text-slate-400">${s.memo}</div>` : ''}
+              </div>
+              <button onclick="deleteScrap('${s.id}')" class="text-rose-400 hover:underline self-end sm:self-center shrink-0">삭제</button>
+            </div>
+          `).join('')}
+      </div>
+    </section>
+  `;
+}
+
+function addScrap(e) {
+  e.preventDefault();
+  USER_STATE.scraps.unshift({
+    id: 'sc-' + Date.now(),
+    date: new Date().toISOString().slice(0,10),
+    category: document.getElementById('scCat').value,
+    title: document.getElementById('scTitle').value.trim(),
+    link: document.getElementById('scLink').value.trim(),
+    memo: document.getElementById('scMemo').value.trim()
+  });
+  saveLocalState(true);
+  renderCurrentTab();
+  showToast('📌 스크랩이 저장되었습니다.');
+}
+function deleteScrap(id) {
+  USER_STATE.scraps = USER_STATE.scraps.filter(x => x.id !== id);
+  saveLocalState(true);
+  renderCurrentTab();
+}
+
+/* 5. MARKET */
+function renderMarket(el) {
+  const m = APP_DATA.macro;
+  const secs = APP_DATA.sectors || [];
+  el.innerHTML = `
+    <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+      <div>
+        <h1 class="text-xl font-extrabold">🌍 거시경제 5대 지표 & 섹터 자금 흐름</h1>
+        <p class="text-xs text-slate-400 mt-0.5">금리·환율·유가·비트코인·VIX 5대 지표와 글로벌 10대 섹터 로테이션을 입체적으로 점검합니다.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+        ${(m.indicators || []).map(ind => `
+          <div class="rounded-xl p-3.5 bg-slate-50 dark:bg-navy-950/70 border border-slate-200 dark:border-slate-800 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold">${ind.name}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${statusBadgeClass(ind.status)}">${ind.status.toUpperCase()}</span>
+            </div>
+            <div class="text-xl font-extrabold">${ind.display}</div>
+            <div class="text-xs font-semibold ${ind.change_pct>=0?'text-emerald-400':'text-rose-400'}">${ind.change_text} · ${ind.signal_label}</div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed pt-1 border-t border-slate-200 dark:border-slate-800">${ind.desc}</p>
+          </div>
+        `).join('')}
+      </div>
+    </section>
+
+    <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-extrabold">📊 글로벌 10대 섹터 ETF 로테이션 (최근 5거래일 등락률)</h2>
+        <span class="text-xs text-slate-400">자금이 몰리는 주도 섹터 확인</span>
+      </div>
+      <div class="h-72"><canvas id="sectorChart"></canvas></div>
+      <div class="rounded-xl p-3.5 bg-sky-500/10 border border-sky-500/25 text-xs leading-relaxed">
+        <b class="text-sky-400">🎓 초보자 해석 포인트:</b> 최근 5일간 상위에 <b>반도체(SOXX)·빅테크(XLK)</b>가 위치하면 위험선호(Risk-On) 성장주 장세이며, <b>유틸리티(XLU)·헬스케어(XLV)·에너지(XLE)</b>가 상위로 올라오면 경기 방어 및 인플레이션 경계 장세로 전환 중이라는 신호입니다.
+      </div>
+    </section>
+  `;
+
+  const isDark = document.documentElement.classList.contains('dark');
+  const ctx = document.getElementById('sectorChart').getContext('2d');
+  CHARTS.sector = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: secs.map(s => s.name),
+      datasets: [{
+        label: '5일 수익률 (%)',
+        data: secs.map(s => s.change_5d),
+        backgroundColor: secs.map(s => s.change_5d >= 0 ? 'rgba(16,185,129,0.75)' : 'rgba(244,63,94,0.75)'),
+        borderRadius: 6
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: isDark ? 'rgba(148,163,184,0.12)' : '#e2e8f0' }, ticks: { color: isDark ? '#94a3b8' : '#475569', callback: v => v + '%' } },
+        y: { grid: { display: false }, ticks: { color: isDark ? '#e2e8f0' : '#1e293b', font: { size: 11, weight: '600' } } }
+      }
+    }
+  });
+}
+
+/* 6. COMPANIES */
+function renderCompanies(el) {
+  const comps = APP_DATA.companies || [];
+  if (!comps.length) return;
+  const c = comps[SELECTED_COMPANY_IDX] || comps[0];
+  const pos52 = Math.min(100, Math.max(0, ((c.price - c.low_52w) / Math.max(c.high_52w - c.low_52w, 0.001)) * 100));
+  const savedNote = USER_STATE.notes[c.ticker] || '';
+
+  el.innerHTML = `
+    <section class="glass-card rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h1 class="text-lg font-extrabold">🏢 핵심 관심 기업·ETF 딥다이브</h1>
+        <span class="text-xs text-slate-400">종목을 클릭해 차트·재무·레드팀 점검 확인</span>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        ${comps.map((item, i) => `
+          <button onclick="SELECTED_COMPANY_IDX=${i};renderCurrentTab()" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${i===SELECTED_COMPANY_IDX ? 'bg-sky-600 text-white shadow' : 'bg-slate-100 dark:bg-navy-950 border border-slate-200 dark:border-slate-800 hover:border-sky-400'}">
+            ${item.name} <span class="opacity-75 ml-1">${item.change_pct>=0?'+':''}${item.change_pct}%</span>
+          </button>
+        `).join('')}
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left: Chart & Valuation -->
+      <section class="lg:col-span-7 glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <div class="text-xs text-sky-400 font-bold">${c.sector} · ${c.market}</div>
+            <h2 class="text-2xl font-extrabold">${c.name} <span class="text-sm font-normal text-slate-400">${c.ticker}</span></h2>
+          </div>
+          <div class="text-right">
+            <div class="text-2xl font-extrabold">${fmtPrice(c.price, c.currency)}</div>
+            <div class="text-sm">${fmtChg(c.change_pct)}</div>
+          </div>
+        </div>
+
+        <div class="h-60"><canvas id="companyPriceChart"></canvas></div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+          <div class="rounded-xl p-2.5 bg-slate-50 dark:bg-navy-950/70 border border-slate-200 dark:border-slate-800"><div class="text-slate-400">시가총액</div><div class="font-extrabold text-sm mt-0.5">${c.market_cap_str || '-'}</div></div>
+          <div class="rounded-xl p-2.5 bg-slate-50 dark:bg-navy-950/70 border border-slate-200 dark:border-slate-800"><div class="text-slate-400">PER / PBR</div><div class="font-extrabold text-sm mt-0.5">${c.per || '-'}x / ${c.pbr || '-'}x</div></div>
+          <div class="rounded-xl p-2.5 bg-slate-50 dark:bg-navy-950/70 border border-slate-200 dark:border-slate-800"><div class="text-slate-400">배당수익률</div><div class="font-extrabold text-sm mt-0.5">${c.div_yield ? c.div_yield + '%' : '-'}</div></div>
+          <div class="rounded-xl p-2.5 bg-slate-50 dark:bg-navy-950/70 border border-slate-200 dark:border-slate-800"><div class="text-slate-400">RSI(14) / 20MA</div><div class="font-extrabold text-sm mt-0.5">${c.rsi14} / ${fmtPrice(c.ma20, c.currency)}</div></div>
+        </div>
+
+        <!-- 52-week Range Bar -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px] text-slate-400">
+            <span>52주 최저: ${fmtPrice(c.low_52w, c.currency)}</span>
+            <span class="font-bold text-sky-400">현재 위치 ${pos52.toFixed(0)}%</span>
+            <span>52주 최고: ${fmtPrice(c.high_52w, c.currency)}</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-navy-950 relative">
+            <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-sky-500 to-amber-500" style="width:${pos52}%"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Analyst Thesis, Red Team, Personal Note -->
+      <section class="lg:col-span-5 glass-card rounded-2xl p-4 sm:p-5 space-y-3.5 flex flex-col">
+        <h3 class="text-base font-extrabold">🔎 가치 감정사 3대 진입 체크</h3>
+        <div class="space-y-2">
+          ${(c.checks || []).map(ch => `
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-navy-950/70 border border-slate-200 dark:border-slate-800 text-xs">
+              <span class="font-semibold">${ch.label}</span>
+              <span class="px-2 py-0.5 rounded-full font-bold ${ch.pass ? 'badge-green' : 'badge-red'}">${ch.pass ? '통과' : '주의'}</span>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="rounded-xl p-3 bg-sky-500/10 border border-sky-500/25 text-xs space-y-1">
+          <div class="font-bold text-sky-400">💡 핵심 투자 논리 & 재평가 촉매</div>
+          <p class="leading-relaxed">${c.thesis}</p>
+          <p class="text-slate-400 pt-1"><b>촉매:</b> ${c.catalyst}</p>
+        </div>
+
+        <div class="rounded-xl p-3 bg-rose-500/10 border border-rose-500/25 text-xs space-y-1">
+          <div class="font-bold text-rose-400">🛡️ 냉정한 레드팀 검증 (과거 기준 탈피)</div>
+          <p class="leading-relaxed">${c.redteam}</p>
+        </div>
+
+        <div class="space-y-1.5 pt-1 mt-auto">
+          <label class="text-xs font-bold flex justify-between">
+            <span>✍️ 내 종목 메모 (구글 시트 동기화)</span>
+            <button onclick="saveCompanyNote('${c.ticker}')" class="text-sky-400 hover:underline">메모 저장</button>
+          </label>
+          <textarea id="companyNoteInput" rows="3" placeholder="진입 상한가격, 나만의 손절 조건 등을 기록하세요..." class="w-full text-xs rounded-xl p-2.5 bg-slate-100 dark:bg-navy-950 border border-slate-300 dark:border-slate-700">${savedNote}</textarea>
+        </div>
+      </section>
+    </div>
+  `;
+
+  const isDark = document.documentElement.classList.contains('dark');
+  const ctx = document.getElementById('companyPriceChart').getContext('2d');
+  const ma20Line = (c.prices_30d || []).map(() => c.ma20);
+  CHARTS.company = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: c.dates_30d || [],
+      datasets: [
+        { label: '종가', data: c.prices_30d || [], borderColor: '#38BDF8', backgroundColor: 'rgba(56,189,248,0.12)', fill: true, tension: 0.25, pointRadius: 2 },
+        { label: '20일선', data: ma20Line, borderColor: '#F59E0B', borderDash: [5, 5], pointRadius: 0, borderWidth: 1.5 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: isDark ? '#cbd5e1' : '#334155', font: { size: 11 } } } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: isDark ? '#94a3b8' : '#64748b', maxTicksLimit: 8 } },
+        y: { grid: { color: isDark ? 'rgba(148,163,184,0.12)' : '#e2e8f0' }, ticks: { color: isDark ? '#94a3b8' : '#64748b' } }
+      }
+    }
+  });
+}
+
+function saveCompanyNote(ticker) {
+  USER_STATE.notes[ticker] = document.getElementById('companyNoteInput').value;
+  saveLocalState(true);
+  showToast(`✍️ ${ticker} 메모가 저장되었습니다.`);
+}
+
+/* 7. RECOMMENDATIONS */
+function renderRecommend(el) {
+  el.innerHTML = `
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <section class="lg:col-span-5 glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div>
+          <span class="text-xs font-bold px-2.5 py-0.5 rounded-full badge-green">BITI AJUT · 가치 감정사 맞춤</span>
+          <h1 class="text-xl font-extrabold mt-1.5">💎 잃지 않는 표준 모델 포트폴리오</h1>
+          <p class="text-xs text-slate-400 mt-0.5">안전마진·손실방어를 최우선으로 설계한 5대 자산 바스켓</p>
+        </div>
+        <div class="h-64"><canvas id="modelAllocChart"></canvas></div>
+      </section>
+
+      <section class="lg:col-span-7 glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <h2 class="text-base font-extrabold">🧭 거시 비중 필터별 실전 운용 전략표</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="text-[11px] text-slate-400 border-b border-slate-200 dark:border-slate-800">
+              <tr><th class="py-2 px-2">거시 국면</th><th class="py-2 px-2">1차 진입</th><th class="py-2 px-2">분할 회차</th><th class="py-2 px-2">핵심 행동 원칙</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800/70">
+              <tr><td class="py-3 px-2"><span class="px-2 py-0.5 rounded-full badge-green font-bold">🟢 순풍 (Green)</span></td><td class="py-3 px-2 font-bold">50%</td><td class="py-3 px-2">2회 분할</td><td class="py-3 px-2">미시 통과 종목 적극 진입. 진입 상한가 추격 매수만 금지.</td></tr>
+              <tr><td class="py-3 px-2"><span class="px-2 py-0.5 rounded-full badge-yellow font-bold">🟡 혼조 (Yellow)</span></td><td class="py-3 px-2 font-bold">30%</td><td class="py-3 px-2">3회 분할</td><td class="py-3 px-2">실적·촉매가 뚜렷한 상위 종목만 선별. 20일선 눌림 대기.</td></tr>
+              <tr><td class="py-3 px-2"><span class="px-2 py-0.5 rounded-full badge-red font-bold">🔴 역풍 (Red)</span></td><td class="py-3 px-2 font-bold">15%</td><td class="py-3 px-2">4회 분할</td><td class="py-3 px-2">정찰병만 진입. <b>현금 30% 하한선 절대 사수</b>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="rounded-xl p-3.5 bg-amber-500/10 border border-amber-500/25 text-xs space-y-1.5 leading-relaxed">
+          <div class="font-bold text-amber-400">⚖️ 가치 감정사 3대 철칙</div>
+          <div>1. 진입 전 확인 조건은 <b>최대 2~3개</b>로 압축하고, <b>진입 상한가격</b>을 반드시 미리 적는다.</div>
+          <div>2. 보유 중 핵심 촉매가 훼손되면 추가 확인을 기다리지 않고 <b>일부를 즉시 회수</b>한다.</div>
+          <div>3. 과거 평균 밸류에이션을 절대 기준으로 쓰지 않고, <b>산업 구조·이익률 변화</b>를 우선 반영한다.</div>
+        </div>
+      </section>
+    </div>
+  `;
+
+  const isDark = document.documentElement.classList.contains('dark');
+  const ctx = document.getElementById('modelAllocChart').getContext('2d');
+  CHARTS.model = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['직접 저평가 종목 (35%)', '현금 (30%)', '대표지수 ETF (15%)', '가치·배당 ETF (10%)', '단기채권 (10%)'],
+      datasets: [{ data: [35, 30, 15, 10, 10], backgroundColor: ['#38BDF8', '#10B981', '#818CF8', '#F59E0B', '#64748B'], borderWidth: 0 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '62%',
+      plugins: { legend: { position: 'bottom', labels: { color: isDark ? '#cbd5e1' : '#334155', font: { size: 11 }, padding: 12 } } }
+    }
+  });
+}
+
+/* 8. JOURNAL (RECORD) */
+function renderJournal(el) {
+  el.innerHTML = `
+    <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 class="text-xl font-extrabold">✍️ 매매일지 & 의사결정 복기 기록</h1>
+          <p class="text-xs text-slate-400 mt-0.5">진입 근거와 촉매 훼손 조건을 미리 적어 감정 매매를 차단합니다. (구글 시트 실시간 동기화)</p>
+        </div>
+        <button onclick="openSyncModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500/15 text-sky-400 border border-sky-500/30">☁️ 시트 동기화 설정</button>
+      </div>
+
+      <form onsubmit="addJournal(event)" class="grid grid-cols-1 sm:grid-cols-6 gap-2.5 p-3.5 rounded-xl bg-slate-50 dark:bg-navy-950/70 border border-slate-200 dark:border-slate-800">
+        <input id="jDate" type="date" value="${new Date().toISOString().slice(0,10)}" required class="text-xs rounded-lg px-2.5 py-2 bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700" />
+        <input id="jTicker" type="text" required placeholder="종목명 (예: 삼성전자)" class="text-xs rounded-lg px-2.5 py-2 bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700" />
+        <select id="jAction" class="text-xs rounded-lg px-2.5 py-2 bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700">
+          <option>매수</option><option>매도</option><option>관찰</option><option>복기</option>
+        </select>
+        <input id="jPrice" type="text" placeholder="단가/수량" class="text-xs rounded-lg px-2.5 py-2 bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700" />
+        <input id="jThesis" type="text" required placeholder="진입 근거 (2~3개 핵심 조건)" class="sm:col-span-2 text-xs rounded-lg px-2.5 py-2 bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700" />
+        <input id="jInvalid" type="text" required placeholder="촉매 훼손·손절 조건 (이게 깨지면 즉시 회수)" class="sm:col-span-3 text-xs rounded-lg px-2.5 py-2 bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700" />
+        <input id="jMemo" type="text" placeholder="복기 메모" class="sm:col-span-2 text-xs rounded-lg px-2.5 py-2 bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700" />
+        <button type="submit" class="py-2 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white">+ 기록 저장</button>
+      </form>
+
+      <div class="space-y-2.5">
+        ${USER_STATE.journals.map(j => {
+          const bCls = j.action==='매수' ? 'badge-green' : (j.action==='매도' ? 'badge-red' : 'badge-yellow');
+          return `
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-navy-950/70 border border-slate-200 dark:border-slate-800 space-y-1.5 text-xs">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-full font-bold ${bCls}">${j.action}</span>
+                <span class="font-extrabold text-sm">${j.ticker}</span>
+                <span class="text-slate-400">${j.price || ''} · ${j.date}</span>
+              </div>
+              <button onclick="deleteJournal('${j.id}')" class="text-rose-400 hover:underline">삭제</button>
+            </div>
+            <div><b class="text-sky-400">근거:</b> ${j.thesis}</div>
+            <div><b class="text-rose-400">훼손/손절 조건:</b> ${j.invalidation}</div>
+            ${j.memo ? `<div class="text-slate-400"><b>메모:</b> ${j.memo}</div>` : ''}
+          </div>`;
+        }).join('')}
+      </div>
+    </section>
+  `;
+}
+
+function addJournal(e) {
+  e.preventDefault();
+  USER_STATE.journals.unshift({
+    id: 'j-' + Date.now(),
+    date: document.getElementById('jDate').value,
+    ticker: document.getElementById('jTicker').value.trim(),
+    action: document.getElementById('jAction').value,
+    price: document.getElementById('jPrice').value.trim(),
+    thesis: document.getElementById('jThesis').value.trim(),
+    invalidation: document.getElementById('jInvalid').value.trim(),
+    memo: document.getElementById('jMemo').value.trim()
+  });
+  saveLocalState(true);
+  renderCurrentTab();
+  showToast('✍️ 매매일지가 저장되었습니다.');
+}
+function deleteJournal(id) {
+  USER_STATE.journals = USER_STATE.journals.filter(x => x.id !== id);
+  saveLocalState(true);
+  renderCurrentTab();
+}
+
+/* 9. ASSETS (온비아랑) */
+function renderAssets(el) {
+  const cats = ['직접 저평가 종목', '현금', '대표지수 ETF', '가치·배당 ETF', '단기채권'];
+  const totals = {};
+  cats.forEach(c => totals[c] = 0);
+  USER_STATE.assets.forEach(a => { totals[a.category] = (totals[a.category] || 0) + Number(a.amount || 0); });
+  const grandTotal = Object.values(totals).reduce((s, v) => s + v, 0);
+  const cashPct = grandTotal > 0 ? (totals['현금'] / grandTotal * 100) : 0;
+  const target = USER_STATE.targetAlloc || DEFAULT_USER_STATE.targetAlloc;
+
+  el.innerHTML = `
+    <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 class="text-xl font-extrabold">💼 자산(온비아랑) · 포트폴리오 & 리밸런싱</h1>
+          <p class="text-xs text-slate-400 mt-0.5">GitHub에는 절대 올라가지 않으며, 내 기기와 비공개 구글 시트에만 저장됩니다.</p>
+        </div>
+        <div class="text-right">
+          <div class="text-[11px] text-slate-400">총 운용 자산</div>
+          <div class="text-2xl font-extrabold text-sky-400">${grandTotal.toLocaleString()}원</div>
+        </div>
+      </div>
+
+      ${cashPct < 30 ? `<div class="p-3 rounded-xl badge-red text-xs font-bold">⚠️ 현금 하한선 경보: 현재 현금 비중이 ${cashPct.toFixed(1)}%로 절대 방어선(30%) 미만입니다. 신규 매수를 보류하고 현금을 확보하세요.</div>` : `<div class="p-3 rounded-xl badge-green text-xs font-bold">✅ 방어선 정상: 현재 현금 비중 ${cashPct.toFixed(1)}% (하한선 30% 이상 유지 중)</div>`}
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-6 h-64"><canvas id="assetCompareChart"></canvas></div>
+        <div class="lg:col-span-6 overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="text-[11px] text-slate-400 border-b border-slate-200 dark:border-slate-800">
+              <tr><th class="py-2">자산군</th><th class="py-2 text-right">실제 비중</th><th class="py-2 text-right">목표</th><th class="py-2 text-right">리밸런싱 필요액</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800/70">
+              ${cats.map(cat => {
+                const actualPct = grandTotal > 0 ? (totals[cat] / grandTotal * 100) : 0;
+                const tgtPct = target[cat] || 0;
+                const diffAmt = Math.round(grandTotal * (tgtPct / 100) - totals[cat]);
+                return `
+                <tr>
+                  <td class="py-2.5 font-bold">${cat}</td>
+                  <td class="py-2.5 text-right">${actualPct.toFixed(1)}%</td>
+                  <td class="py-2.5 text-right text-slate-400">${tgtPct}%</td>
+                  <td class="py-2.5 text-right font-bold ${diffAmt >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${diffAmt >= 0 ? '+' : ''}${diffAmt.toLocaleString()}원</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+      <h2 class="text-base font-extrabold">➕ 보유 자산 항목 관리</h2>
+      <form onsubmit="addAsset(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+        <select id="aCat" class="sm:col-span-3 text-xs rounded-lg px-2.5 py-2 bg-slate-100 dark:bg-navy-950 border border-slate-300 dark:border-slate-700">
+          ${cats.map(c => `<option>${c}</option>`).join('')}
+        </select>
+        <input id="aName" type="text" required placeholder="종목/계좌명 (예: 삼성전자, CMA)" class="sm:col-span-3 text-xs rounded-lg px-3 py-2 bg-slate-100 dark:bg-navy-950 border border-slate-300 dark:border-slate-700" />
+        <input id="aAmt" type="number" required placeholder="평가금액 (원)" class="sm:col-span-3 text-xs rounded-lg px-3 py-2 bg-slate-100 dark:bg-navy-950 border border-slate-300 dark:border-slate-700" />
+        <input id="aMemo" type="text" placeholder="메모" class="sm:col-span-2 text-xs rounded-lg px-3 py-2 bg-slate-100 dark:bg-navy-950 border border-slate-300 dark:border-slate-700" />
+        <button type="submit" class="sm:col-span-1 py-2 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white">추가</button>
+      </form>
+
+      <div class="divide-y divide-slate-200 dark:divide-slate-800/70 text-xs">
+        ${USER_STATE.assets.map(a => `
+          <div class="py-2.5 flex items-center justify-between gap-2">
+            <div>
+              <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-400 font-bold text-[10px] mr-1.5">${a.category}</span>
+              <span class="font-bold">${a.name}</span>
+              ${a.memo ? `<span class="text-slate-400 ml-1.5">· ${a.memo}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="font-extrabold">${Number(a.amount).toLocaleString()}원</span>
+              <button onclick="deleteAsset('${a.id}')" class="text-rose-400 hover:underline">삭제</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </section>
+  `;
+
+  const isDark = document.documentElement.classList.contains('dark');
+  const ctx = document.getElementById('assetCompareChart').getContext('2d');
+  CHARTS.asset = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: cats,
+      datasets: [
+        { label: '실제 비중 (%)', data: cats.map(c => grandTotal > 0 ? +(totals[c]/grandTotal*100).toFixed(1) : 0), backgroundColor: '#38BDF8', borderRadius: 5 },
+        { label: '목표 비중 (%)', data: cats.map(c => target[c] || 0), backgroundColor: 'rgba(148,163,184,0.38)', borderRadius: 5 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: isDark ? '#cbd5e1' : '#334155', font: { size: 11 } } } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: isDark ? '#cbd5e1' : '#334155', font: { size: 10 } } },
+        y: { grid: { color: isDark ? 'rgba(148,163,184,0.12)' : '#e2e8f0' }, ticks: { color: isDark ? '#94a3b8' : '#64748b', callback: v => v + '%' } }
+      }
+    }
+  });
+}
+
+function addAsset(e) {
+  e.preventDefault();
+  USER_STATE.assets.push({
+    id: 'a-' + Date.now(),
+    category: document.getElementById('aCat').value,
+    name: document.getElementById('aName').value.trim(),
+    amount: Number(document.getElementById('aAmt').value) || 0,
+    memo: document.getElementById('aMemo').value.trim()
+  });
+  saveLocalState(true);
+  renderCurrentTab();
+  showToast('💼 보유 자산이 추가되었습니다.');
+}
+function deleteAsset(id) {
+  USER_STATE.assets = USER_STATE.assets.filter(x => x.id !== id);
+  saveLocalState(true);
+  renderCurrentTab();
+}
+
+/* ================= BOOTSTRAP ================= */
+(function init() {
+  if (localStorage.getItem('onbiarang_theme') === 'light') {
+    document.documentElement.classList.remove('dark');
+    document.getElementById('themeIcon').textContent = '🌙';
+  }
+  updateSyncBadge();
+  updateHeaderMeta();
+  renderCurrentTab();
+  refreshLiveData(false);
+  if (SYNC_CFG.url && SYNC_CFG.token && SYNC_CFG.autoSync) {
+    pullFromSheet(false);
+  }
+})();
+</script>
+</body>
+</html>
