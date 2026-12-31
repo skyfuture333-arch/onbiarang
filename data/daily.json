@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updated_at": "2026-12-31 11:57 KST",
+    "updated_at": "2026-12-31 13:42 KST",
     "slot_label": "12:30 한국장 점심 중간점검",
     "version": "v0.3 Live",
     "data_source": "GitHub Actions · Yahoo Finance & Google News RSS"
@@ -32,10 +32,10 @@
         "id": "usdkrw",
         "name": "원/달러 환율",
         "symbol": "KRW=X",
-        "value": 1330.86,
-        "display": "1,330.9원",
-        "change_pct": 0.02,
-        "change_text": "+0.02%",
+        "value": 1329.58,
+        "display": "1,329.6원",
+        "change_pct": -0.07,
+        "change_text": "-0.07%",
         "status": "green",
         "signal_label": "우호 (<1,360)",
         "desc": "외국인 수급 핵심 변수. 1,430원 상회 시 국내 증시 경계."
@@ -44,10 +44,10 @@
         "id": "wti",
         "name": "WTI 국제유가",
         "symbol": "CL=F",
-        "value": 78.49,
-        "display": "$78.49",
-        "change_pct": -0.56,
-        "change_text": "-0.56%",
+        "value": 79.18,
+        "display": "$79.18",
+        "change_pct": 0.32,
+        "change_text": "+0.32%",
         "status": "yellow",
         "signal_label": "중립 ($75~88)",
         "desc": "인플레이션 선행 변수. 배럴당 $88 돌파 시 금리 인하 제약."
@@ -56,10 +56,10 @@
         "id": "btc",
         "name": "비트코인 (유동성)",
         "symbol": "BTC-USD",
-        "value": 50957.22,
-        "display": "$50,957",
-        "change_pct": 6.09,
-        "change_text": "+6.09%",
+        "value": 51157.72,
+        "display": "$51,158",
+        "change_pct": 6.51,
+        "change_text": "+6.51%",
         "status": "green",
         "signal_label": "유동성 순풍 (>20MA)",
         "desc": "글로벌 위험선호·유동성 바로미터. 20일선 상회 여부 점검."
@@ -117,8 +117,8 @@
     {
       "name": "금 선물 (Gold)",
       "symbol": "GC=F",
-      "value": 3541.7,
-      "change_pct": -0.63,
+      "value": 3587.8,
+      "change_pct": 0.66,
       "currency": "$"
     }
   ],
@@ -439,7 +439,7 @@
       "change_pct": -2.76,
       "per": 2.3,
       "pbr": null,
-      "div_yield": 10.16,
+      "div_yield": 10.45,
       "market_cap_str": "1,146.8조원",
       "high_52w": 374500.0,
       "low_52w": 120200.0,
@@ -538,7 +538,7 @@
       "change_pct": -2.85,
       "per": 2.1,
       "pbr": null,
-      "div_yield": 1.96,
+      "div_yield": 2.01,
       "market_cap_str": "792.6조원",
       "high_52w": 2987000.0,
       "low_52w": 647000.0,
@@ -835,7 +835,7 @@
       "change_pct": -2.46,
       "per": 14.7,
       "pbr": 12.33,
-      "div_yield": 0.71,
+      "div_yield": 0.73,
       "market_cap_str": "$3.28T",
       "high_52w": 243.37,
       "low_52w": 118.25,
@@ -1031,9 +1031,9 @@
       "currency": "USD",
       "price": 698.22,
       "change_pct": -1.98,
-      "per": 6.3,
+      "per": 6.4,
       "pbr": 4.3,
-      "div_yield": 8.0,
+      "div_yield": 9.0,
       "market_cap_str": "$789.4B",
       "high_52w": 1255.0,
       "low_52w": 284.18,
@@ -1504,6 +1504,16 @@
     {
       "id": "news-9",
       "category": "국내증시",
+      "title": "외국인·기관, 코스피 팔고 코스닥 샀다…엇갈린 2026년 증시 폐장",
+      "source": "www.ebn.co.kr",
+      "published": "Wed, 30 Dec 2026 07:22",
+      "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE0zVHdqQjlaRFJKQ05XZ093NjdMZ2hNeVNnaUdFdDloQ3dUV21TNjhaSUZRM0FHYktvOTJCdzVMYWpQVkR3LTd4WXVxY0FYczV3NVliYkNxS290OERuZGwyMHQ3ck4tQ0d1?oc=5",
+      "impact": "중립",
+      "summary": "[국내증시] www.ebn.co.kr 보도. 원문 기사에서 세부 수치와 시장 컨센서스 대비 변화를 직접 확인하세요."
+    },
+    {
+      "id": "news-10",
+      "category": "국내증시",
       "title": "[마감시황] 배당락에도 코스피 1.93% 반등…개인 순매수",
       "source": "자본시장뉴스",
       "published": "Tue, 29 Dec 2026 08:00",
@@ -1512,7 +1522,7 @@
       "summary": "[국내증시] 자본시장뉴스 보도. 원문 기사에서 세부 수치와 시장 컨센서스 대비 변화를 직접 확인하세요."
     },
     {
-      "id": "news-10",
+      "id": "news-11",
       "category": "국내증시",
       "title": "[시황]반도체 투톱 흔들…코스피 2% 급락·5139 마감",
       "source": "경제타임스",
@@ -1522,7 +1532,7 @@
       "summary": "[국내증시] 경제타임스 보도. 원문 기사에서 세부 수치와 시장 컨센서스 대비 변화를 직접 확인하세요."
     },
     {
-      "id": "news-11",
+      "id": "news-12",
       "category": "국내증시",
       "title": "산타랠리 기대 키우나…코스피 2.7% 오른 5,290 마감(종합)",
       "source": "연합뉴스",
@@ -1530,16 +1540,6 @@
       "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9mMlpHN2RuWjdUelRFOFdBOV9JcFlNd0thZGRqT2xEVVNPNjlEVjhSY3JobGFwc1VDbG4yWnBPLUNKTWtMbkdsS2RCeTREVFAtbFNpQTVTTVNtOU3SAWBBVV95cUxPU1lDTkVja1lMLTN5ZEpoc3JXdXJjRTVnNjVfNVhjM0xuMFppWnhEUnRfZ3p3cW44TXhZLVhVYldtQW5OVjRQU0NtdVI0dWFGS1poWnFJS2xIMHZsdURGdGY?oc=5",
       "impact": "중립",
       "summary": "[국내증시] 연합뉴스 보도. 원문 기사에서 세부 수치와 시장 컨센서스 대비 변화를 직접 확인하세요."
-    },
-    {
-      "id": "news-12",
-      "category": "국내증시",
-      "title": "코스피, 정책자금·외국인 매수에 0.97% 상승…5223선 마감",
-      "source": "산경투데이",
-      "published": "Wed, 23 Dec 2026 07:26",
-      "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE13YWZtX0VORXpDSjdqNVh6SGtKUWpYUmd6VGxkUmczQThuS1FXNG9lSzN6WmNrbjBqTTl2RVhNNS16VTNTRDh1djk4UU9QMDV5c1ZjN0VnWVdSV25VM29uSlJCSDhqSEpidWt1OFpDUXHSAXRBVV95cUxQUE92c2ItM3E2ODZhazlWc2lHMEstaHJDc0Y0dkNMb3l3bHBDdUlka2JKRmlfanVTV3VMMmdRZHdrT2xWem9Tc0tWZUtib1R3VVZPVDZ1bTQ2Vy1EOGwzQldYallBZ1l3cHRqc3oyOEwwSGpxbg?oc=5",
-      "impact": "긍정",
-      "summary": "[국내증시] 산경투데이 보도. 원문 기사에서 세부 수치와 시장 컨센서스 대비 변화를 직접 확인하세요."
     },
     {
       "id": "news-13",
