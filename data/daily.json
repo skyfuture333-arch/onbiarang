@@ -1,7 +1,7 @@
 {
   "meta": {
-    "updated_at": "2026-12-31 08:47 KST",
-    "slot_label": "09:00 한국장 개장 점검",
+    "updated_at": "2026-12-31 11:57 KST",
+    "slot_label": "12:30 한국장 점심 중간점검",
     "version": "v0.3 Live",
     "data_source": "GitHub Actions · Yahoo Finance & Google News RSS"
   },
@@ -32,10 +32,10 @@
         "id": "usdkrw",
         "name": "원/달러 환율",
         "symbol": "KRW=X",
-        "value": 1334.41,
-        "display": "1,334.4원",
-        "change_pct": -0.2,
-        "change_text": "-0.20%",
+        "value": 1330.86,
+        "display": "1,330.9원",
+        "change_pct": 0.02,
+        "change_text": "+0.02%",
         "status": "green",
         "signal_label": "우호 (<1,360)",
         "desc": "외국인 수급 핵심 변수. 1,430원 상회 시 국내 증시 경계."
@@ -44,10 +44,10 @@
         "id": "wti",
         "name": "WTI 국제유가",
         "symbol": "CL=F",
-        "value": 77.42,
-        "display": "$77.42",
-        "change_pct": -1.91,
-        "change_text": "-1.91%",
+        "value": 78.49,
+        "display": "$78.49",
+        "change_pct": -0.56,
+        "change_text": "-0.56%",
         "status": "yellow",
         "signal_label": "중립 ($75~88)",
         "desc": "인플레이션 선행 변수. 배럴당 $88 돌파 시 금리 인하 제약."
@@ -56,10 +56,10 @@
         "id": "btc",
         "name": "비트코인 (유동성)",
         "symbol": "BTC-USD",
-        "value": 49927.09,
-        "display": "$49,927",
-        "change_pct": 3.94,
-        "change_text": "+3.94%",
+        "value": 50957.22,
+        "display": "$50,957",
+        "change_pct": 6.09,
+        "change_text": "+6.09%",
         "status": "green",
         "signal_label": "유동성 순풍 (>20MA)",
         "desc": "글로벌 위험선호·유동성 바로미터. 20일선 상회 여부 점검."
@@ -82,15 +82,15 @@
     {
       "name": "KOSPI",
       "symbol": "^KS11",
-      "value": 5238.44,
-      "change_pct": 1.93,
+      "value": 5177.8,
+      "change_pct": -1.16,
       "currency": "pt"
     },
     {
       "name": "KOSDAQ",
       "symbol": "^KQ11",
-      "value": 761.8,
-      "change_pct": 3.27,
+      "value": 779.11,
+      "change_pct": 2.27,
       "currency": "pt"
     },
     {
@@ -117,8 +117,8 @@
     {
       "name": "금 선물 (Gold)",
       "symbol": "GC=F",
-      "value": 3534.5,
-      "change_pct": -0.83,
+      "value": 3541.7,
+      "change_pct": -0.63,
       "currency": "$"
     }
   ],
@@ -1544,22 +1544,22 @@
     {
       "id": "news-13",
       "category": "미국증시",
-      "title": "美S&P500·나스닥 빅테크 실적앞두고 최고치마감…나스닥 0.2%↑(종합)",
-      "source": "연합뉴스",
-      "published": "Tue, 28 Apr 2026 07:00",
-      "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBOU0k0LXAtTHUzUDgzcjBKdGFnQTlwbFFTSUQxSloycnVENFBqcjQ3N2djMnhyQ2M3bGlubGtQa0VxM1VKbmVrWk1TclUzSjc2dWdUUk9aNWRUcnPSAWBBVV95cUxQUFVDekRQUElmeGo3dHlBSHpWOVMzVVpSWktYcWMxUVpQM3A3eEUyZllNT1hNNV82eFdUemhKVm1jVHppdlBuY1dpQTdwajF1U0RzR25qYUkxUnNuRk8zbW4?oc=5",
-      "impact": "중립",
-      "summary": "[미국증시] 연합뉴스 보도. 원문 기사에서 세부 수치와 시장 컨센서스 대비 변화를 직접 확인하세요."
-    },
-    {
-      "id": "news-14",
-      "category": "미국증시",
       "title": "마이크론 실적발표 앞두고…나스닥 4%, 엔비디아 11%·AMD 10% 급등세 [월가 업&다운]",
       "source": "한국경제",
       "published": "Fri, 18 Dec 2026 08:00",
       "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1zb2V1Ny11c3NWT0EydjI3eVpyTlFiSHk1MVNvYVJ4VEVwcGxZbm1qTm40YjVPekdDMUpLVmRoWG1rdkE1aVJQY0U2eURadDdHYjNHc1E5NEVoQQ?oc=5",
       "impact": "긍정",
       "summary": "[미국증시] 한국경제 보도. 원문 기사에서 세부 수치와 시장 컨센서스 대비 변화를 직접 확인하세요."
+    },
+    {
+      "id": "news-14",
+      "category": "미국증시",
+      "title": "美S&P500·나스닥 빅테크 실적앞두고 최고치마감…나스닥 0.2%↑(종합)",
+      "source": "연합뉴스",
+      "published": "Tue, 28 Apr 2026 07:00",
+      "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBOU0k0LXAtTHUzUDgzcjBKdGFnQTlwbFFTSUQxSloycnVENFBqcjQ3N2djMnhyQ2M3bGlubGtQa0VxM1VKbmVrWk1TclUzSjc2dWdUUk9aNWRUcnPSAWBBVV95cUxQUFVDekRQUElmeGo3dHlBSHpWOVMzVVpSWktYcWMxUVpQM3A3eEUyZllNT1hNNV82eFdUemhKVm1jVHppdlBuY1dpQTdwajF1U0RzR25qYUkxUnNuRk8zbW4?oc=5",
+      "impact": "중립",
+      "summary": "[미국증시] 연합뉴스 보도. 원문 기사에서 세부 수치와 시장 컨센서스 대비 변화를 직접 확인하세요."
     },
     {
       "id": "news-15",
