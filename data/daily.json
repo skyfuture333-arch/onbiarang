@@ -1,7 +1,7 @@
 {
   "meta": {
-    "updated_at": "2026-12-31 13:42 KST",
-    "slot_label": "12:30 한국장 점심 중간점검",
+    "updated_at": "2026-12-31 20:28 KST",
+    "slot_label": "23:30 미국장 개장 점검",
     "version": "v0.3 Live",
     "data_source": "GitHub Actions · Yahoo Finance & Google News RSS"
   },
@@ -11,9 +11,9 @@
     "entry_ratio": 30,
     "split_count": 3,
     "cash_floor": 30,
-    "green_count": 3,
+    "green_count": 2,
     "red_count": 1,
-    "analyst_comment": "거시 5대 지표가 혼조세(안정 3 / 경계 1 / 역풍 1)입니다. 종목별 차별화 장세이므로 미시 실적이 확실한 종목만 1차 30% 비중, 3회 분할로 접근하세요.",
+    "analyst_comment": "거시 5대 지표가 혼조세(안정 2 / 경계 2 / 역풍 1)입니다. 종목별 차별화 장세이므로 미시 실적이 확실한 종목만 1차 30% 비중, 3회 분할로 접근하세요.",
     "redteam_warning": "혼조장에서는 하루 등락에 흔들려 잦은 매매를 하기 쉽습니다. 진입 전 정한 2~3개 촉매가 훼손되지 않았다면 노이즈에 반응하지 마세요.",
     "indicators": [
       {
@@ -32,10 +32,10 @@
         "id": "usdkrw",
         "name": "원/달러 환율",
         "symbol": "KRW=X",
-        "value": 1329.58,
-        "display": "1,329.6원",
-        "change_pct": -0.07,
-        "change_text": "-0.07%",
+        "value": 1329.73,
+        "display": "1,329.7원",
+        "change_pct": -0.06,
+        "change_text": "-0.06%",
         "status": "green",
         "signal_label": "우호 (<1,360)",
         "desc": "외국인 수급 핵심 변수. 1,430원 상회 시 국내 증시 경계."
@@ -44,10 +44,10 @@
         "id": "wti",
         "name": "WTI 국제유가",
         "symbol": "CL=F",
-        "value": 79.18,
-        "display": "$79.18",
-        "change_pct": 0.32,
-        "change_text": "+0.32%",
+        "value": 81.06,
+        "display": "$81.06",
+        "change_pct": 6.16,
+        "change_text": "+6.16%",
         "status": "yellow",
         "signal_label": "중립 ($75~88)",
         "desc": "인플레이션 선행 변수. 배럴당 $88 돌파 시 금리 인하 제약."
@@ -56,10 +56,10 @@
         "id": "btc",
         "name": "비트코인 (유동성)",
         "symbol": "BTC-USD",
-        "value": 51157.72,
-        "display": "$51,158",
-        "change_pct": 6.51,
-        "change_text": "+6.51%",
+        "value": 50980.14,
+        "display": "$50,980",
+        "change_pct": 2.09,
+        "change_text": "+2.09%",
         "status": "green",
         "signal_label": "유동성 순풍 (>20MA)",
         "desc": "글로벌 위험선호·유동성 바로미터. 20일선 상회 여부 점검."
@@ -68,12 +68,12 @@
         "id": "vix",
         "name": "VIX (변동성·변수)",
         "symbol": "^VIX",
-        "value": 16.82,
-        "display": "16.82",
-        "change_pct": 8.17,
-        "change_text": "+8.17%",
-        "status": "green",
-        "signal_label": "평온 (<17)",
+        "value": 17.6,
+        "display": "17.60",
+        "change_pct": 4.64,
+        "change_text": "+4.64%",
+        "status": "yellow",
+        "signal_label": "변동성 주의 (17~24)",
         "desc": "시장 공포·돌발 변수 지수. 24 이상 급등 시 방어 태세 전환."
       }
     ]
@@ -117,8 +117,8 @@
     {
       "name": "금 선물 (Gold)",
       "symbol": "GC=F",
-      "value": 3587.8,
-      "change_pct": 0.66,
+      "value": 3563.6,
+      "change_pct": 0.85,
       "currency": "$"
     }
   ],
@@ -937,7 +937,7 @@
       "div_yield": 0.68,
       "market_cap_str": "$527.1B",
       "high_52w": 1999.96,
-      "low_52w": 1068.92,
+      "low_52w": 1133.48,
       "ma20": 1342.62,
       "ma60": 1472.53,
       "rsi14": 55.4,
@@ -1031,12 +1031,12 @@
       "currency": "USD",
       "price": 698.22,
       "change_pct": -1.98,
-      "per": 6.4,
+      "per": 6.3,
       "pbr": 4.3,
       "div_yield": 9.0,
       "market_cap_str": "$789.4B",
       "high_52w": 1255.0,
-      "low_52w": 284.18,
+      "low_52w": 294.86,
       "ma20": 748.34,
       "ma60": 800.23,
       "rsi14": 44.6,
@@ -1229,7 +1229,7 @@
       "currency": "USD",
       "price": 56.71,
       "change_pct": -0.74,
-      "per": 23.8,
+      "per": 23.4,
       "pbr": null,
       "div_yield": 8.03,
       "market_cap_str": "-",
@@ -1328,7 +1328,7 @@
       "currency": "USD",
       "price": 55.15,
       "change_pct": -0.49,
-      "per": 27.1,
+      "per": 24.5,
       "pbr": null,
       "div_yield": 12.73,
       "market_cap_str": "-",
@@ -1454,12 +1454,12 @@
     {
       "id": "news-4",
       "category": "거시경제",
-      "title": "美 연준 긴축 우려에 강달러…환율 상승 폭은 제한될 듯",
-      "source": "마켓인",
-      "published": "Thu, 19 Nov 2026 08:00",
-      "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTE9XaWl3WDBIc3JhTzZrTFFZZ3IwSVA1X3hDeEN1b3F3ekZvODlEaEhTZGctam0ycDBWbXB1aklWM3drMkJxUlZ6OW1QT05STnpQWjBITWV2Q1BwaGZ1ZFoxTWM0TEsxR2hfeXRMU2hYSThjTHc?oc=5",
-      "impact": "경계",
-      "summary": "[거시경제] 마켓인 보도. 원문 기사에서 세부 수치와 시장 컨센서스 대비 변화를 직접 확인하세요."
+      "title": "[시사천국] 허준영 \"환율·유가·미 국채금리 변수…반도체 꺾이면 세수도 타격\"",
+      "source": "cpbc News",
+      "published": "Wed, 16 Sep 2026 07:00",
+      "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5MUWlCY1EtbWcyTG5oemNrYjVWU1pVbER4STF0cnlfV1VUbVZDSUxBUFBQakVBUXdiMVpRX2piZVlHajk0aW1DTVFxRVdERWVf?oc=5",
+      "impact": "중립",
+      "summary": "[거시경제] cpbc News 보도. 원문 기사에서 세부 수치와 시장 컨센서스 대비 변화를 직접 확인하세요."
     },
     {
       "id": "news-5",
@@ -1504,22 +1504,22 @@
     {
       "id": "news-9",
       "category": "국내증시",
-      "title": "외국인·기관, 코스피 팔고 코스닥 샀다…엇갈린 2026년 증시 폐장",
-      "source": "www.ebn.co.kr",
-      "published": "Wed, 30 Dec 2026 07:22",
-      "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE0zVHdqQjlaRFJKQ05XZ093NjdMZ2hNeVNnaUdFdDloQ3dUV21TNjhaSUZRM0FHYktvOTJCdzVMYWpQVkR3LTd4WXVxY0FYczV3NVliYkNxS290OERuZGwyMHQ3ck4tQ0d1?oc=5",
-      "impact": "중립",
-      "summary": "[국내증시] www.ebn.co.kr 보도. 원문 기사에서 세부 수치와 시장 컨센서스 대비 변화를 직접 확인하세요."
-    },
-    {
-      "id": "news-10",
-      "category": "국내증시",
       "title": "[마감시황] 배당락에도 코스피 1.93% 반등…개인 순매수",
       "source": "자본시장뉴스",
       "published": "Tue, 29 Dec 2026 08:00",
       "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBHb3JpM3RoVzZ5eXZSUzBKamc5eS1GcDIwLTRUM095YWF6azExak5XSXQzbmFGZ01NT2otSE5DOEltVnpQMzM1bXY4V1g3N1ZSdHhDRkQ3NW5YZVhJb3Z4dVJVcFpoT0lR?oc=5",
       "impact": "긍정",
       "summary": "[국내증시] 자본시장뉴스 보도. 원문 기사에서 세부 수치와 시장 컨센서스 대비 변화를 직접 확인하세요."
+    },
+    {
+      "id": "news-10",
+      "category": "국내증시",
+      "title": "외국인·기관, 코스피 팔고 코스닥 샀다…엇갈린 2026년 증시 폐장",
+      "source": "www.ebn.co.kr",
+      "published": "Wed, 30 Dec 2026 07:22",
+      "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE0zVHdqQjlaRFJKQ05XZ093NjdMZ2hNeVNnaUdFdDloQ3dUV21TNjhaSUZRM0FHYktvOTJCdzVMYWpQVkR3LTd4WXVxY0FYczV3NVliYkNxS290OERuZGwyMHQ3ck4tQ0d1?oc=5",
+      "impact": "중립",
+      "summary": "[국내증시] www.ebn.co.kr 보도. 원문 기사에서 세부 수치와 시장 컨센서스 대비 변화를 직접 확인하세요."
     },
     {
       "id": "news-11",
@@ -1544,6 +1544,16 @@
     {
       "id": "news-13",
       "category": "미국증시",
+      "title": "AI 거품론에도 월가는 '더 간다'…내년 S&P500 6~23% 상승 전망",
+      "source": "뉴시스",
+      "published": "Thu, 31 Dec 2026 03:23",
+      "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9fRXEzWE01QnlmWVNIR2JVQzBMQkdJb0ZrcEt1UU5UT1REX21DZVlLa19lZXR2SzVkWnVQVHVqQkZFWmlJVFRvT1cyR1Q5dUNqLXRZTkxRd3J1cjY4WkRVRtIBeEFVX3lxTE1RUGluenQ5eWdZdWxuWS1KcUI2NGxpTmUyWTc0MGpjSGQxN0VIR3hsQ0ljMmFBQ3dSUEVsdWJzV3pDNWFHUmJ4Mmhhay1PR0dzMDNFS09Belc0WWMtT3V3QmR3TV9nN1BwanBqZkVuT1RzSGc1NF94Ng?oc=5",
+      "impact": "긍정",
+      "summary": "[미국증시] 뉴시스 보도. 원문 기사에서 세부 수치와 시장 컨센서스 대비 변화를 직접 확인하세요."
+    },
+    {
+      "id": "news-14",
+      "category": "미국증시",
       "title": "마이크론 실적발표 앞두고…나스닥 4%, 엔비디아 11%·AMD 10% 급등세 [월가 업&다운]",
       "source": "한국경제",
       "published": "Fri, 18 Dec 2026 08:00",
@@ -1552,7 +1562,7 @@
       "summary": "[미국증시] 한국경제 보도. 원문 기사에서 세부 수치와 시장 컨센서스 대비 변화를 직접 확인하세요."
     },
     {
-      "id": "news-14",
+      "id": "news-15",
       "category": "미국증시",
       "title": "美S&P500·나스닥 빅테크 실적앞두고 최고치마감…나스닥 0.2%↑(종합)",
       "source": "연합뉴스",
@@ -1562,7 +1572,7 @@
       "summary": "[미국증시] 연합뉴스 보도. 원문 기사에서 세부 수치와 시장 컨센서스 대비 변화를 직접 확인하세요."
     },
     {
-      "id": "news-15",
+      "id": "news-16",
       "category": "미국증시",
       "title": "월가, 빅테크들의 수천억 달러 AI 투자에 ‘불안’",
       "source": "포춘코리아",
@@ -1570,16 +1580,6 @@
       "link": "https://news.google.com/rss/articles/CBMickFVX3lxTFBydEx0aWlWczM2NDhPU3ozQnZ2dEd0cnJmYzJJdl9xdm1nRXVUSDRoVE1JeC1IVUdZZGYxaXp3cXVXek5ZR3cxSC1uMXFOOUt1alpfZlF5TFlyWXdmN0VPazRjbXhGbGNzVDVXMXpJNm5yd9IBdkFVX3lxTFA2b3pKQTQzd05ZYWFMM0NEX1dlZUd6aTBUdkRlcVJRY0ZBaGVfTjRjS3pWQnlNZ1JCSVB1R3VjVEt4UFNQcVJTdjhZWDRUOW1jWHRES1ZyYlZuaVVKMG5GbUs2X21mQk9VQUxmTzI3U2hhTGs1MUE?oc=5",
       "impact": "중립",
       "summary": "[미국증시] 포춘코리아 보도. 원문 기사에서 세부 수치와 시장 컨센서스 대비 변화를 직접 확인하세요."
-    },
-    {
-      "id": "news-16",
-      "category": "미국증시",
-      "title": "테슬라·엔비디아 급락…월가 큰손들이 조용히 사들인 빅테크 종목은",
-      "source": "위키트리",
-      "published": "Tue, 08 Dec 2026 08:00",
-      "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBwOFpadlVvbFdiSFkzVllnNF9pQzNqVGVucEFBSXo3NkxGTGltbEV6NnNCRjVEcEM1QmE3NFMtcXV4dDFtN3FiVHNFcFlJdVRqQ0pQZEZR?oc=5",
-      "impact": "경계",
-      "summary": "[미국증시] 위키트리 보도. 원문 기사에서 세부 수치와 시장 컨센서스 대비 변화를 직접 확인하세요."
     }
   ],
   "calendar": [
