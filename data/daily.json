@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updated_at": "2027-01-02 00:44 KST",
+    "updated_at": "2027-01-02 06:25 KST",
     "slot_label": "주말 주간 복기 · 다음주 준비",
     "version": "v0.3 Live",
     "data_source": "GitHub Actions · Yahoo Finance & Google News RSS"
@@ -56,10 +56,10 @@
         "id": "btc",
         "name": "비트코인 (유동성)",
         "symbol": "BTC-USD",
-        "value": 48943.7,
-        "display": "$48,944",
-        "change_pct": -0.77,
-        "change_text": "-0.77%",
+        "value": 47759.51,
+        "display": "$47,760",
+        "change_pct": -3.17,
+        "change_text": "-3.17%",
         "status": "green",
         "signal_label": "유동성 순풍 (>20MA)",
         "desc": "글로벌 위험선호·유동성 바로미터. 20일선 상회 여부 점검."
@@ -1229,7 +1229,7 @@
       "currency": "USD",
       "price": 55.87,
       "change_pct": -0.66,
-      "per": 23.4,
+      "per": 23.1,
       "pbr": null,
       "div_yield": 8.03,
       "market_cap_str": "-",
@@ -1328,7 +1328,7 @@
       "currency": "USD",
       "price": 54.04,
       "change_pct": -0.7,
-      "per": 26.5,
+      "per": 24.0,
       "pbr": null,
       "div_yield": 12.73,
       "market_cap_str": "-",
@@ -1464,26 +1464,6 @@
     {
       "id": "news-5",
       "category": "반도체/AI",
-      "title": "[2027 반도체 전망] HBM에 쏠린 생산능력…AI칩 확산에 D램도 귀해진다",
-      "source": "더트래커",
-      "published": "Fri, 01 Jan 2027 01:37",
-      "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE5Hb1ctM1RSOXpiaU5rZFFuQ0Q1N2dYT1F4Nl9OVGw3N1NFMWJ2eTllOURSMGdLSDdmSHZaRE5xNVRKZlByYXZ0Tk5meWxZUDI0NU10YkNBOVc?oc=5",
-      "impact": "중립",
-      "summary": "[반도체/AI] 더트래커 보도. 원문 기사에서 세부 수치와 시장 컨센서스 대비 변화를 직접 확인하세요."
-    },
-    {
-      "id": "news-6",
-      "category": "반도체/AI",
-      "title": "[재계 핫이슈] 최태원과 젠슨 황의 ‘동맹의 역설’…이재용의 HBM 역전 기회",
-      "source": "펜앤마이크",
-      "published": "Fri, 01 Jan 2027 10:12",
-      "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE1aUVBsVzRMUmdkd256V2NnTlhMLXN5aXpoUzBpRm1aSGttelJzNDZ5ZEZpdW5SbWZBOTVIV1dNS1JvcmhpRzhfWHBIMzdpXzhnZjhjRFoybnBZN29VeWstYkFETEFYTFNOYklB0gFvQVVfeXFMUGxyM0tLUW0xNll0THdFZ3NBUkpscmpXMU5JaE5tcTJLTkxMbW1wVjd6MWNldzBVejR0UlRMeURtSUttUzR1aHB6UVlpSEg4bXBwR1J1bU1EY1BtQWVMMk9WUG1Gc1pVN2pmQU1ybDZj?oc=5",
-      "impact": "중립",
-      "summary": "[반도체/AI] 펜앤마이크 보도. 원문 기사에서 세부 수치와 시장 컨센서스 대비 변화를 직접 확인하세요."
-    },
-    {
-      "id": "news-7",
-      "category": "반도체/AI",
       "title": "삼성전자·SK하이닉스 내년 대박?…구글 AI칩 증산에 ‘HBM 새 특수’ 기대",
       "source": "경북매일",
       "published": "Wed, 30 Dec 2026 10:37",
@@ -1492,7 +1472,7 @@
       "summary": "[반도체/AI] 경북매일 보도. 원문 기사에서 세부 수치와 시장 컨센서스 대비 변화를 직접 확인하세요."
     },
     {
-      "id": "news-8",
+      "id": "news-6",
       "category": "반도체/AI",
       "title": "[경제 PICK] 엔비디아 턱밑까지 따라온 구글…삼성전자·SK하이닉스에 새로운 HBM 특수 오나",
       "source": "데일리25",
@@ -1500,6 +1480,26 @@
       "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTFAzLUFzdTQwNWNienN2M0lZTUU5RlEwNmFTRnltMFpseHRuUWs1dUZzelFsVmRQSjJOY1ZfSG1mSVJZZkw4dm1mY1Zsdmt2emdxczZqbTF4Z1labkp2bTRFcHp0endmaGVfcWcySHVn?oc=5",
       "impact": "중립",
       "summary": "[반도체/AI] 데일리25 보도. 원문 기사에서 세부 수치와 시장 컨센서스 대비 변화를 직접 확인하세요."
+    },
+    {
+      "id": "news-7",
+      "category": "반도체/AI",
+      "title": "[2027 반도체 전망] HBM에 쏠린 생산능력…AI칩 확산에 D램도 귀해진다",
+      "source": "더트래커",
+      "published": "Fri, 01 Jan 2027 01:37",
+      "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE5Hb1ctM1RSOXpiaU5rZFFuQ0Q1N2dYT1F4Nl9OVGw3N1NFMWJ2eTllOURSMGdLSDdmSHZaRE5xNVRKZlByYXZ0Tk5meWxZUDI0NU10YkNBOVc?oc=5",
+      "impact": "중립",
+      "summary": "[반도체/AI] 더트래커 보도. 원문 기사에서 세부 수치와 시장 컨센서스 대비 변화를 직접 확인하세요."
+    },
+    {
+      "id": "news-8",
+      "category": "반도체/AI",
+      "title": "[재계 핫이슈] 최태원과 젠슨 황의 ‘동맹의 역설’…이재용의 HBM 역전 기회",
+      "source": "펜앤마이크",
+      "published": "Fri, 01 Jan 2027 10:12",
+      "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE1aUVBsVzRMUmdkd256V2NnTlhMLXN5aXpoUzBpRm1aSGttelJzNDZ5ZEZpdW5SbWZBOTVIV1dNS1JvcmhpRzhfWHBIMzdpXzhnZjhjRFoybnBZN29VeWstYkFETEFYTFNOYklB0gFvQVVfeXFMUGxyM0tLUW0xNll0THdFZ3NBUkpscmpXMU5JaE5tcTJLTkxMbW1wVjd6MWNldzBVejR0UlRMeURtSUttUzR1aHB6UVlpSEg4bXBwR1J1bU1EY1BtQWVMMk9WUG1Gc1pVN2pmQU1ybDZj?oc=5",
+      "impact": "중립",
+      "summary": "[반도체/AI] 펜앤마이크 보도. 원문 기사에서 세부 수치와 시장 컨센서스 대비 변화를 직접 확인하세요."
     },
     {
       "id": "news-9",
