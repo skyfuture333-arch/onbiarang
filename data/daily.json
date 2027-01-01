@@ -1,7 +1,7 @@
 {
   "meta": {
-    "updated_at": "2027-01-01 13:57 KST",
-    "slot_label": "12:30 한국장 점심 중간점검",
+    "updated_at": "2027-01-01 20:43 KST",
+    "slot_label": "23:30 미국장 개장 점검",
     "version": "v0.3 Live",
     "data_source": "GitHub Actions · Yahoo Finance & Google News RSS"
   },
@@ -44,10 +44,10 @@
         "id": "wti",
         "name": "WTI 국제유가",
         "symbol": "CL=F",
-        "value": 80.64,
-        "display": "$80.64",
-        "change_pct": 5.61,
-        "change_text": "+5.61%",
+        "value": 80.87,
+        "display": "$80.87",
+        "change_pct": 5.91,
+        "change_text": "+5.91%",
         "status": "yellow",
         "signal_label": "중립 ($75~88)",
         "desc": "인플레이션 선행 변수. 배럴당 $88 돌파 시 금리 인하 제약."
@@ -56,10 +56,10 @@
         "id": "btc",
         "name": "비트코인 (유동성)",
         "symbol": "BTC-USD",
-        "value": 49073.87,
-        "display": "$49,074",
-        "change_pct": -1.73,
-        "change_text": "-1.73%",
+        "value": 49472.24,
+        "display": "$49,472",
+        "change_pct": 0.3,
+        "change_text": "+0.30%",
         "status": "green",
         "signal_label": "유동성 순풍 (>20MA)",
         "desc": "글로벌 위험선호·유동성 바로미터. 20일선 상회 여부 점검."
@@ -117,8 +117,8 @@
     {
       "name": "금 선물 (Gold)",
       "symbol": "GC=F",
-      "value": 3588.9,
-      "change_pct": 1.56,
+      "value": 3596.7,
+      "change_pct": 1.79,
       "currency": "$"
     }
   ],
@@ -1229,7 +1229,7 @@
       "currency": "USD",
       "price": 55.87,
       "change_pct": -0.66,
-      "per": 23.1,
+      "per": 23.4,
       "pbr": null,
       "div_yield": 8.03,
       "market_cap_str": "-",
@@ -1328,7 +1328,7 @@
       "currency": "USD",
       "price": 54.04,
       "change_pct": -0.7,
-      "per": 24.0,
+      "per": 26.5,
       "pbr": null,
       "div_yield": 12.73,
       "market_cap_str": "-",
@@ -1474,12 +1474,12 @@
     {
       "id": "news-6",
       "category": "반도체/AI",
-      "title": "“HBM 가격 2배 뛴다”..엔비디아, 독주 흔들리나(?)",
-      "source": "데일리카",
-      "published": "Fri, 01 Jan 2027 01:45",
-      "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9fTTNTbk1ibEZWdEg5WDI3Um9UTlh3QVY4bmthMU1LakJDdzhiSk5hTTZocHJZZmJwMFRsS1ZBcld4RDV0ZlBfcVJZM2lyaWR4eEV1Q1hNdjRkZThtN3RQcEtfTFYwdmhiUUE1anFyREpkcUFxWlE?oc=5",
+      "title": "[재계 핫이슈] 최태원과 젠슨 황의 ‘동맹의 역설’…이재용의 HBM 역전 기회",
+      "source": "펜앤마이크",
+      "published": "Fri, 01 Jan 2027 10:12",
+      "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE1aUVBsVzRMUmdkd256V2NnTlhMLXN5aXpoUzBpRm1aSGttelJzNDZ5ZEZpdW5SbWZBOTVIV1dNS1JvcmhpRzhfWHBIMzdpXzhnZjhjRFoybnBZN29VeWstYkFETEFYTFNOYklB0gFvQVVfeXFMUGxyM0tLUW0xNll0THdFZ3NBUkpscmpXMU5JaE5tcTJLTkxMbW1wVjd6MWNldzBVejR0UlRMeURtSUttUzR1aHB6UVlpSEg4bXBwR1J1bU1EY1BtQWVMMk9WUG1Gc1pVN2pmQU1ybDZj?oc=5",
       "impact": "중립",
-      "summary": "[반도체/AI] 데일리카 보도. 원문 기사에서 세부 수치와 시장 컨센서스 대비 변화를 직접 확인하세요."
+      "summary": "[반도체/AI] 펜앤마이크 보도. 원문 기사에서 세부 수치와 시장 컨센서스 대비 변화를 직접 확인하세요."
     },
     {
       "id": "news-7",
